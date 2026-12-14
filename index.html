@@ -1629,7 +1629,7 @@ const blackholeScene = (function(){
 
 /* ===== ٥) الانفجار العظيم ===== */
 const bigbangScene = (function(){
-  let t = 0.12, playing = true, pts = null, seeds = [], core = null, buf = null;
+  let t = 0.34, playing = true, pts = null, seeds = [], core = null, buf = null;
   function init(){
     if(seeds.length) return;
     for(let i=0;i<240;i++){
@@ -1662,7 +1662,7 @@ const bigbangScene = (function(){
     controlsEl.innerHTML = '';
     btn(playing ? cur.ui.pause : cur.ui.play, (b)=>{ playing = !playing; b.textContent = playing ? cur.ui.pause : cur.ui.play; });
     rangeRow(cur.ui.time, 0.02, 1.1, t, 0.01, (v)=>{ t = v; card(); });
-    btn(cur.ui.reset, ()=>{ t = 0.06; card(); });
+    btn(cur.ui.reset, ()=>{ t = 0.34; card(); });
     card();
   }
   function tap(){}
@@ -1717,51 +1717,63 @@ const dnaScene = (function(){
 
 /* ===== ٧) الأكوان الموازية (فكرة مقترحة) ===== */
 const parallelScene = (function(){
-  let t = 0, bubbles = [], next = 0;
+  let t = 0, bubbles = [], lbuf = null, glow = null, spinOn = true;
   const COLS = [[0.45,0.85,1],[0.7,0.6,1],[0.5,1,0.8],[1,0.75,0.5],[1,0.55,0.7]];
   function init(){
     bubbles = [];
-    for(let i=0;i<4;i++) add(true);
+    for(let i=0;i<4;i++) add();
     t = 0;
   }
-  function add(instant){
+  function add(){
     if(bubbles.length >= 7) return;
     const i = bubbles.length;
-    const ang = -0.9 + i*0.45;
-    bubbles.push({p:[Math.cos(ang)*1.9, 0.9 + i*0.42, Math.sin(ang)*1.9], r:0.42 + Math.random()*0.22, g:instant?1:0, c:COLS[i%COLS.length], ph:Math.random()*6});
+    const ang = -1.35 + i*0.62;
+    bubbles.push({p:[Math.cos(ang)*(1.5+i*0.3), 0.25 + i*0.46, Math.sin(ang)*(1.5+i*0.3)], r:0.38+i*0.02, c:COLS[i%COLS.length], ph:i*1.7});
+  }
+  function ring(cx,cy,cz, r, axis, col, seg){
+    const arr=[];
+    for(let i=0;i<seg;i++){
+      const a1=i/seg*Math.PI*2, a2=(i+1)/seg*Math.PI*2;
+      const p1 = axis===0 ? [cx+Math.cos(a1)*r, cy+Math.sin(a1)*r, cz] : [cx+Math.cos(a1)*r, cy, cz+Math.sin(a1)*r];
+      const p2 = axis===0 ? [cx+Math.cos(a2)*r, cy+Math.sin(a2)*r, cz] : [cx+Math.cos(a2)*r, cy, cz+Math.sin(a2)*r];
+      arr.push(p1[0],p1[1],p1[2], p2[0],p2[1],p2[2]);
+    }
+    return arr;
   }
   function frame(dt){
     t += dt;
-    gl.useProgram(PM.p);
-    drawSeg(M4.trs([0,-1.6,0],[1,2.6,1],{x:0,y:0,z:0}), [0.5,0.6,0.8], 0.5);
-    for(const b of bubbles){
-      b.g += (1 - b.g)*Math.min(1, dt*3);
-      const s = b.r*b.g*(1 + 0.03*Math.sin(t*2+b.ph));
-      drawMesh(sphereMesh(18,12), M4.trs(b.p,[s,s,s],{x:0,y:t*0.2+b.ph,z:0}), b.c, 0.18, 0.55);
-      drawSeg(segBetweenY([0,-1.6,0], b.p), b.c, 0.25);
-    }
+    const base = [0,-1.5,0];
+    const arr = [base[0],base[1],base[2], 0,1.9,0];
+    for(const b of bubbles) arr.push(base[0],base[1],base[2], b.p[0],b.p[1],b.p[2]);
+    if(!lbuf) lbuf = polyBuf(arr);
+    else { gl.bindBuffer(gl.ARRAY_BUFFER, lbuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.DYNAMIC_DRAW); }
+    drawPoly(lbuf, arr.length/3, [0.55,0.72,0.95], 0.8, gl.LINES);
     beginGlow();
+    for(const b of bubbles){
+      const s = 1 + 0.04*Math.sin(t*1.6+b.ph);
+      const r = b.r*s;
+      for(const ax of [0,1,2]){
+        const a = ring(b.p[0],b.p[1],b.p[2], r, ax, b.c, 34);
+        const buf = polyBuf(a);
+        drawPoly(buf, a.length/3, b.c, 0.95, gl.LINES);
+        gl.deleteBuffer(buf);
+      }
+    }
+    if(!glow) glow = makePoints(new Array(7*bubbles.length).fill(0));
     const pts = [];
-    for(const b of bubbles) pts.push(b.p[0], b.p[1], b.p[2], b.c[0], b.c[1], b.c[2], b.r*1.6);
-    const pb = makePoints(pts.length? pts : [0,0,0,0,0,0,0]);
-    drawPoints(pb, 1); gl.deleteBuffer(pb.vbo);
+    for(const b of bubbles) pts.push(b.p[0], b.p[1], b.p[2], b.c[0], b.c[1], b.c[2], b.r*3.2);
+    updatePoints(glow, pts); drawPoints(glow, 1);
     endGlow();
-  }
-  function segBetweenY(a,b){
-    const dx=b[0]-a[0], dy=b[1]-a[1], dz=b[2]-a[2];
-    const len=Math.hypot(dx,dy,dz)||1;
-    return [1,0,0,0, 0,dy/len,0,0, 0,0,1,0, a[0],a[1],a[2],1];
   }
   function card(){ cardEl.innerHTML = sceneCard('parallel'); }
   function controls(){
     controlsEl.innerHTML = '';
-    btn(cur.ui.branch, ()=>{ if(bubbles.length < 7) add(false); else { bubbles = []; add(true); } });
+    btn(cur.ui.branch, ()=>{ if(bubbles.length < 7) add(); else { bubbles = []; add(); } glow = null; });
     btn(cur.ui.spin, (b)=>{ spinOn = !spinOn; b.classList.toggle('on', spinOn); }).classList.add('on');
     card();
   }
-  let spinOn = true;
   function tap(){}
-  return {init, frame, controls, tap, update(dt){ if(spinOn) CAM.yaw += dt*0.12; }, cam:{yaw:0.7,pitch:0.35,dist:8,target:[0,0.6,0]} };
+  return {init, frame, controls, tap, update(dt){ if(spinOn) CAM.yaw += dt*0.14; }, cam:{yaw:0.7,pitch:0.34,dist:8.6,target:[0,1.0,0]}};
 })();
 
 /* ===== ٨) الأبعاد الإضافية (فكرة مقترحة) ===== */
@@ -1887,4 +1899,4 @@ try{
 }
 </script>
 </body>
-                                                                                        </html>
+    </html>
