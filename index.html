@@ -96,6 +96,26 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .two p{margin:0;font-size:13.5px;color:#cfdcf0}
 footer{text-align:center;color:#7f8fa6;font-size:13px;padding:10px 0 0}
 footer .sig{color:#b9c8dd}
+
+.spec{
+  display:inline-block;margin:0 0 8px;padding:4px 10px;border-radius:999px;font-size:12.5px;
+  background:rgba(255,154,90,.14);border:1px solid rgba(255,154,90,.5);color:#ffd9bd
+}
+.card .lead{font-size:15.5px;color:#e6eefb}
+.card details{margin:6px 0 10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:rgba(255,255,255,.02)}
+.card summary{cursor:pointer;font-weight:700;font-size:14.5px;color:#bfe9e1;list-style:none}
+.card summary::-webkit-details-marker{display:none}
+.card summary:before{content:'\25B8  ';color:#5ee0c8}
+.card details[open] summary:before{content:'\25BE  '}
+.card .qa{margin:8px 0}
+.card .qa b{display:block;font-size:14px;color:#fff}
+.card .qa p{margin:2px 0 0;font-size:14px;color:#cfdcf0}
+.langs{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 10px}
+.langs button{
+  border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--dim);
+  padding:5px 11px;border-radius:999px;font:inherit;font-size:12.5px;cursor:pointer
+}
+.langs button.on{background:rgba(94,224,200,.18);border-color:rgba(94,224,200,.55);color:#dffaf4;font-weight:700}
 @media (min-width:700px){
   .stage{max-width:660px;margin:0 auto}
   .controls{max-width:660px;margin:12px auto 14px;justify-content:center}
@@ -111,15 +131,12 @@ footer .sig{color:#b9c8dd}
 <body>
 <div class="wrap">
   <header>
-    <h1>مجسمات علمية <b>٣دي</b></h1>
-    <p>لفّ المجسم بإيدك، دوس على اللي عايز تعرفه، واقرأ الشرح تحته.</p>
+    <h1 id="hTitle">مجسمات علمية <b>٣دي</b></h1>
+    <p id="hSub">لفّ المجسم بإيدك، دوس على اللي عايز تعرفه، واقرأ الشرح تحته.</p>
   </header>
 
-  <nav class="tabs" id="tabs">
-    <button class="tab on" data-scene="atom">الذرة</button>
-    <button class="tab" data-scene="solar">المجموعة الشمسية</button>
-    <button class="tab" data-scene="quantum">عالم الكم</button>
-  </nav>
+  <div class="langs" id="langs"></div>
+  <nav class="tabs" id="tabs"></nav>
 
   <div class="stage" id="stage">
     <canvas id="cv"></canvas>
@@ -131,10 +148,535 @@ footer .sig{color:#b9c8dd}
   <div class="controls" id="controls"></div>
   <section id="card"></section>
 
-  <footer>مجاني للطلاب والمدرسين · <span class="sig">© جمال أيمن</span></footer>
+  <footer><span id="footFree">مجاني للطلاب والمدرسين </span> · <span class="sig">© جمال أيمن</span></footer>
 </div>
 <script>
 "use strict";
+/* ===== اللغات ===== */
+const I18N = {
+ar:{
+  dir:'rtl', name:'العربية',
+  ui:{ title:'مجسمات علمية <b>٣دي</b>', sub:'لفّ المجسم بإيدك، دوس على اللي عايز تعرفه، واقرأ الشرح تحته.',
+    hint:'اسحب لتدوير المجسم', details:'تفاصيل أكتر', faq:'أسئلة شائعة',
+    spec:'نظرية مقترحة — مش مثبتة تجريبيًا', model:'نموذج علمي مثبت',
+    free:'مجاني للطلاب والمدرسين', reset:'إعادة ضبط', play:'تشغيل الحركة', pause:'إيقاف الحركة',
+    faster:'أسرع', slower:'أبطأ', allPlanets:'المجموعة كلها', measure:'قِس الشقوف', measuring:'القياس شغّال',
+    wave:'وضع: موجة', particle:'وضع: جسيم', absorb:'امتصاص فوتون', emit:'انبعاث فوتون',
+    addE:'ضيف إلكترون (+)', delE:'شيل إلكترون (−)', explode:'فكك النواة', spin:'لف تلقائي',
+    element:'العنصر', mass:'الكتلة', time:'الزمن', unzip:'فك الشريطين', zip:'رجّع الشريطين',
+    branch:'اعمل فرع جديد', dim4:'البُعد الرابع', precision:'دقة المكان', fall:'نجمة بتقرب',
+    lang:'اللغة', level:'المستوى', proton:'بروتون', neutron:'نيوترون', electron:'إلكترون', nucleus:'النواة' },
+  tab:{ atom:'الذرة', solar:'المجموعة الشمسية', quantum:'عالم الكم', blackhole:'الثقب الأسود',
+    bigbang:'الانفجار العظيم', dna:'الحمض النووي', parallel:'الأكوان الموازية', dims:'الأبعاد الإضافية' },
+  k:{ diameter:'القطر', distance:'البعد عن الشمس', year:'مدة السنة', day:'مدة اليوم', moons:'الأقمار', order:'ترتيبه من الشمس' },
+  pl:{ mercury:'عطارد', venus:'الزهرة', earth:'الأرض', mars:'المريخ', jupiter:'المشتري', saturn:'زحل', uranus:'أورانوس', neptune:'نبتون' },
+  pf:{ mercury:'أصغر الكواكب وأقربها للشمس، ومفيش عنده غلاف جوي تقريبًا.',
+    venus:'أشد الكواكب سخونة بسبب الاحتباس الحراري في غلافه السميك.',
+    earth:'الكوكب الوحيد المعروف إن فيه حياة ومياه سائلة.',
+    mars:'الكوكب الأحمر بسبب أكسيد الحديد، وفيه أعلى بركان في المجموعة.',
+    jupiter:'أكبر الكواكب، والبقعة الحمراء العظيمة عاصفة أكبر من الأرض.',
+    saturn:'أشهر كوكب ليه حلقات من جليد وصخور، وكثافته أقل من الماء.',
+    uranus:'بيلف على جانبه تقريبًا، ولونه أزرق مخضر بسبب الميثان.',
+    neptune:'أبعد كوكب عن الشمس، وفيه أسرع رياح في المجموعة.' },
+  sc:{
+    atom:{ title:'الذرة: أصغر وحدة بتحمل خصائص العنصر',
+      idea:'الذرة فيها نواة في النص فيها بروتونات موجبة ونيوترونات متعادلة، وحواليها إلكترونات سالبة بتلف في مستويات طاقة. عدد البروتونات هو اللي بيحدد العنصر.',
+      d1:'العدد الذري = عدد البروتونات، والعدد الكتلي = البروتونات + النيوترونات.',
+      d2:'الذرة متعادلة كهربيًا لما عدد الإلكترونات يساوي عدد البروتونات.',
+      d3:'لو فقدت إلكترون أو أكتر بقت أيون موجب (كاتيون)، ولو كسبت إلكترون بقت أيون سالب (أنيون).',
+      q1:'إيه الفرق بين الذرة والأيون؟', a1:'الذرة متعادلة الشحنة، والأيون ذرة فقدت أو كسبت إلكترونات فبقت مشحونة.',
+      q2:'ليه الإلكترونات بتلف في مدارات محددة؟', a2:'لأن الإلكترون مسموح له بمستويات طاقة معينة بس، وكل مستوى على مسافة مختلفة من النواة.' },
+    solar:{ title:'المجموعة الشمسية: الشمس وثمانية كواكب',
+      idea:'الشمس نجم في المركز، وحواليها ثمانية كواكب بتلف في مدارات في نفس الاتجاه.',
+      d1:'الكواكب الداخلية (عطارد، الزهرة، الأرض، المريخ) صغيرة وحجرية، والخارجية أكبر ومكوّنة أساسًا من غازات.',
+      d2:'الأحجام والمسافات في المجسم مش بمقياس حقيقي؛ لو كانت بمقياس كانت الكواكب هتبان نقط صغيرة جدًا.',
+      d3:'كل كوكب ليه مدة سنة (لفة حول الشمس) ومدة يوم (لفة حول نفسه) مختلفة حسب بعده وسرعة دورانه.',
+      q1:'ليه بلوتو مش من الكواكب؟', a1:'لأنه صغير جدًا ومداره مليان أجسام تانية، فاتصنّف كوكب قزم سنة 2006.',
+      q2:'إيه اللي بيلف حوالين إيه؟', a2:'الكواكب بتلف حول الشمس، والقمر بيلف حول الأرض.' },
+    quantum:{ title:'عالم الكم: قواعد مختلفة للصغير جدًا',
+      idea:'في عالم الذرات والجسيمات الصغيرة القواعد مختلفة: الجسيم بيتصرف كموجة وكجسيم، والقياس نفسه بيغيّر النتيجة.',
+      d1:'ازدواجية الموجة والجسيم: الشقين بيعملوا خطوط تداخل، والقياس بيلغيها ويرجّع شريطين.',
+      d2:'مبدأ عدم اليقين: مستحيل تحدد المكان والسرعة بدقة كاملة في نفس اللحظة.',
+      d3:'مستويات الطاقة: الإلكترون بيطلع لمستوى أعلى لما يمتص فوتون، وبينزل لما يبعث فوتون.',
+      q1:'الكلام ده مثبت؟', a1:'أيوه، دي نتايج تجارب متكررة، والليزر والترانزستور مبنيين على نفس القواعد.',
+      q2:'ليه القياس بيغيّر النتيجة؟', a2:'لأن القياس بيتفاعل مع الجسيم وبيغيّر حالته، وده بيلغي التداخل.' },
+    blackhole:{ title:'الثقب الأسود',
+      idea:'الثقب الأسود منطقة جاذبيتها قوية جدًا لدرجة إن ولا الضوء يقدر يهرب منها، وبتتكوّن لما نجم ضخم ينهار على نفسه.',
+      d1:'أفق الحدث هو الحد اللي لو عدّيته مش هترجع، ونصف قطره بيكبر مع كتلة الثقب.',
+      d2:'حواليه قرص من الغاز والغبار بيلف بسرعة، وبيسخن لحد ما ينوّر.',
+      d3:'كل ما الجسم يقرب، لفه بيبقى أسرع وحرارته أعلى، وعند الحد بيختفي وراه.',
+      q1:'هل بيسحب كل حاجة؟', a1:'لأ؛ لو عدّيته من مسافة كافية بتلف حواليه عادي زي أي جسم تقيل.',
+      q2:'إزاي بنشوفه وهو أسود؟', a2:'بنشوف تأثيره: ضوء بينحني حواليه، وقرص سخن بينوّر، ونجوم حواليه بتلف بسرعة غير طبيعية.' },
+    bigbang:{ title:'الانفجار العظيم',
+      idea:'من حوالي 13.8 مليار سنة كان الكون أكتر سخونة وكثافة، ومن ساعتها وهو بيتمدد لحد دلوقتي.',
+      d1:'المجرات بتبعد عن بعض، وكل ما المسافة تكبر سرعة البعد تزيد.',
+      d2:'التمدد مش انفجار في مكان معين؛ هو تمدد للمساحة نفسها.',
+      d3:'إشعاع الخلفية الميكروي دليل قوي على المرحلة السخنة الأولى.',
+      q1:'إيه اللي كان قبل الانفجار؟', a1:'مش عارفين؛ النظريات الحالية بتقف عند أول لحظة، وده سؤال بحث مفتوح.',
+      q2:'الكون بيتمدد جوه إيه؟', a2:'جوه مفيش؛ المساحة نفسها هي اللي بتتمدد.' },
+    dna:{ title:'الحمض النووي DNA',
+      idea:'DNA جزيء طويل شكله سلم حلزوني، شايل التعليمات اللي بتخلي الخلية تبني البروتينات وتشتغل.',
+      d1:'السلم ملفوف مرتين حوالين نفسه، ودرجاته أزواج قواعد: A مع T، وG مع C.',
+      d2:'ترتيب القواعد هو الشفرة اللي بتتقرأ وتتحول لبروتينات.',
+      d3:'لما الخلية بتنقسم، الشريطين بيتفكوا وكل واحد بيبني نسخة مطابقة.',
+      q1:'ليه A بيرتبط بـ T بس؟', a1:'لأن شكلهم بيكمّل بعض زي القطعة ومكانها، وده اللي بيخلي النسخ دقيق.',
+      q2:'إيه الفرق بين DNA وRNA؟', a2:'RNA شريط واحد، وفيه U بدل T، وبيستخدم كنسخة شغل من الشفرة.' },
+    parallel:{ title:'الأكوان الموازية (تعدد الأكوان)', spec:true,
+      idea:'فكرة مقترحة، فيها أكتر من تفسير: كل احتمال ممكن يبقى عالم منفصل. مفيش دليل تجريبي عليها لحد دلوقتي.',
+      d1:'تفسير «العوالم المتعددة» في ميكانيكا الكم بيقول إن كل قياس بيفرّع الواقع لفرع تاني.',
+      d2:'في علم الكون، بعض النماذج بتحتاج مناطق بعيدة جدًا من الكون بقوانين مختلفة.',
+      d3:'مفيش تجربة اتأكدت منها، فهي فكرة نظرية مش حقيقة مثبتة.',
+      q1:'فيه دليل عليها؟', a1:'لأ، مفيش دليل تجريبي، وبتتعلّم هنا كتفسير نظري.',
+      q2:'ليه العلماء بيتكلموا فيها؟', a2:'لأنها بتطلع من تفسيرات رياضية لنظريات مجربة، والفرق بين التفسير والدليل مهم.' },
+    dims:{ title:'الأبعاد الإضافية', spec:true,
+      idea:'إحنا بنشوف ٣ أبعاد للمكان + الزمن. بعض النظريات المقترحة بتحتاج أبعاد مكانية زيادة، ومفيش دليل مباشر عليها.',
+      d1:'مثال بسيط: كائن عايش على سطح ثنائي الأبعاد مش هيقدر يشوف البُعد التالت مباشرة.',
+      d2:'الأبعاد الزيادة لازم تكون ملفوفة صغيرة جدًا عشان منحسّهاش.',
+      d3:'دي أفكار بتتدرس رياضيًا، ولسه مش مثبتة تجريبيًا.',
+      q1:'إحنا في كام بُعد؟', a1:'٣ أبعاد مكان + الزمن في النسبية، وأي أبعاد زيادة لسه تحت البحث.',
+      q2:'لو موجودة، ليه منحسّهاش؟', a2:'لأنها متوقعة إنها صغيرة جدًا، أو تأثيرها بيبان على مستويات طاقة عالية بس.' }
+  }
+},
+en:{
+  dir:'ltr', name:'English',
+  ui:{ title:'Science <b>3D</b> Models', sub:'Drag the model with your hand, tap what you want to know, and read the explanation below.',
+    hint:'Drag to rotate the model', details:'More detail', faq:'Common questions',
+    spec:'Proposed theory — not experimentally confirmed', model:'Established science',
+    free:'Free for students and teachers', reset:'Reset', play:'Play motion', pause:'Pause motion',
+    faster:'Faster', slower:'Slower', allPlanets:'Whole system', measure:'Measure the slits', measuring:'Measurement on',
+    wave:'Mode: wave', particle:'Mode: particle', absorb:'Absorb a photon', emit:'Emit a photon',
+    addE:'Add electron (+)', delE:'Remove electron (−)', explode:'Split the nucleus', spin:'Auto-rotate',
+    element:'Element', mass:'Mass', time:'Time', unzip:'Unzip the strands', zip:'Re-zip the strands',
+    branch:'Branch a new universe', dim4:'4th dimension', precision:'Position precision', fall:'Star falling in',
+    lang:'Language', level:'Level', proton:'proton', neutron:'neutron', electron:'electron', nucleus:'nucleus' },
+  tab:{ atom:'Atom', solar:'Solar system', quantum:'Quantum world', blackhole:'Black hole',
+    bigbang:'Big Bang', dna:'DNA', parallel:'Parallel universes', dims:'Extra dimensions' },
+  k:{ diameter:'Diameter', distance:'Distance from Sun', year:'Year length', day:'Day length', moons:'Moons', order:'Order from Sun' },
+  pl:{ mercury:'Mercury', venus:'Venus', earth:'Earth', mars:'Mars', jupiter:'Jupiter', saturn:'Saturn', uranus:'Uranus', neptune:'Neptune' },
+  pf:{ mercury:'The smallest planet and the closest to the Sun, with almost no atmosphere.',
+    venus:'The hottest planet, because of a runaway greenhouse effect in its thick atmosphere.',
+    earth:'The only planet known to have life and liquid water.',
+    mars:'The red planet, coloured by iron oxide, and home to the tallest volcano in the solar system.',
+    jupiter:'The largest planet; its Great Red Spot is a storm bigger than Earth.',
+    saturn:'Famous for rings of ice and rock; its density is lower than water.',
+    uranus:'Rotates almost on its side; methane gives it a blue-green colour.',
+    neptune:'The farthest planet, with the fastest winds in the solar system.' },
+  sc:{
+    atom:{ title:'The atom: the smallest unit that keeps an element’s properties',
+      idea:'An atom has a nucleus at its centre with positive protons and neutral neutrons, and negative electrons moving around it in energy levels. The number of protons decides which element it is.',
+      d1:'Atomic number = number of protons. Mass number = protons + neutrons.',
+      d2:'An atom is electrically neutral when its electrons equal its protons.',
+      d3:'Lose one or more electrons and it becomes a positive ion (cation); gain electrons and it becomes a negative ion (anion).',
+      q1:'What is the difference between an atom and an ion?', a1:'An atom is neutral; an ion has lost or gained electrons, so it carries charge.',
+      q2:'Why do electrons stay in fixed shells?', a2:'Because an electron is only allowed certain energy levels, each at a different distance from the nucleus.' },
+    solar:{ title:'The solar system: the Sun and eight planets',
+      idea:'The Sun is a star at the centre, and eight planets orbit it in the same direction.',
+      d1:'The inner planets (Mercury, Venus, Earth, Mars) are small and rocky; the outer ones are far larger and mostly gas.',
+      d2:'Sizes and distances here are not to scale — at true scale the planets would be tiny dots.',
+      d3:'Each planet has its own year (one orbit) and day (one spin), set by its distance and rotation speed.',
+      q1:'Why is Pluto not a planet?', a1:'It is too small and shares its orbit with many other bodies, so it was reclassified as a dwarf planet in 2006.',
+      q2:'What orbits what?', a2:'Planets orbit the Sun; moons orbit planets.' },
+    quantum:{ title:'The quantum world: different rules for the very small',
+      idea:'Among atoms and tiny particles the rules change: a particle behaves as both a wave and a particle, and measuring it changes the result.',
+      d1:'Wave–particle duality: two slits produce interference fringes; measuring which slit a particle passes through removes them and leaves two bands.',
+      d2:'The uncertainty principle: you cannot know both position and momentum with perfect precision at the same time.',
+      d3:'Energy levels: an electron jumps up by absorbing a photon and drops back by emitting one.',
+      q1:'Is this established?', a1:'Yes — these are repeated experimental results, and lasers and transistors rely on them.',
+      q2:'Why does measuring change the result?', a2:'Because measurement interacts with the particle and changes its state, which destroys the interference.' },
+    blackhole:{ title:'Black holes',
+      idea:'A black hole is a region whose gravity is so strong that not even light escapes. It forms when a massive star collapses in on itself.',
+      d1:'The event horizon is the point of no return, and its radius grows with the black hole’s mass.',
+      d2:'Around it, a disk of gas and dust spins fast and heats up until it glows.',
+      d3:'The closer matter gets, the faster and hotter it moves — and at the horizon it disappears.',
+      q1:'Does it pull in everything?', a1:'No. Keep a safe distance and you can orbit it like any heavy object.',
+      q2:'How do we see something black?', a2:'Through its effects: light bends around it, the hot disk glows, and nearby stars orbit at extreme speeds.' },
+    bigbang:{ title:'The Big Bang',
+      idea:'About 13.8 billion years ago the universe was far hotter and denser, and it has been expanding ever since.',
+      d1:'Galaxies move apart, and the farther one is, the faster it recedes.',
+      d2:'This is not an explosion into space; space itself is expanding.',
+      d3:'The cosmic microwave background is strong evidence of that first hot stage.',
+      q1:'What came before?', a1:'We do not know; current theories stop at the first instant, and it is an open research question.',
+      q2:'What is the universe expanding into?', a2:'Nothing known — space itself stretches.' },
+    dna:{ title:'DNA',
+      idea:'DNA is a long molecule shaped like a twisted ladder, carrying the instructions a cell uses to build proteins and run itself.',
+      d1:'The ladder twists twice around itself, and its rungs are base pairs: A with T, G with C.',
+      d2:'The order of those bases is the code that gets read and turned into proteins.',
+      d3:'When a cell divides, the strands unzip and each one builds an identical copy.',
+      q1:'Why does A pair with T only?', a1:'Their shapes fit together like a piece and its slot, which keeps copying accurate.',
+      q2:'How is RNA different?', a2:'RNA is single-stranded, uses U instead of T, and acts as a working copy of the code.' },
+    parallel:{ title:'Parallel universes (the multiverse)', spec:true,
+      idea:'A proposed idea with several versions: every possible outcome could belong to a separate universe. There is no experimental evidence for it so far.',
+      d1:'The many-worlds interpretation of quantum mechanics says each measurement branches reality into another version.',
+      d2:'In cosmology, some models require extremely distant regions of the universe with different laws.',
+      d3:'No experiment has confirmed it, so it is a theoretical idea, not an established fact.',
+      q1:'Is there evidence?', a1:'No experimental evidence so far; it is taught here as an interpretation.',
+      q2:'Why do physicists discuss it?', a2:'Because it follows from mathematical readings of tested theories — and the gap between interpretation and evidence matters.' },
+    dims:{ title:'Extra dimensions', spec:true,
+      idea:'We experience three dimensions of space plus time. Some proposed theories need additional space dimensions, with no direct evidence yet.',
+      d1:'A simple picture: a creature living on a flat 2D surface cannot see the third dimension directly.',
+      d2:'Any extra dimension would have to be curled up extremely small for us not to notice it.',
+      d3:'These are ideas studied mathematically; they are not experimentally confirmed.',
+      q1:'How many dimensions are there?', a1:'Three of space plus time in relativity; any extra ones are still under investigation.',
+      q2:'Why can’t we feel them?', a2:'They are expected to be either tiny or visible only at very high energies.' }
+  }
+},
+ru:{
+  dir:'ltr', name:'Русский',
+  ui:{ title:'Научные <b>3D</b> модели', sub:'Поверните модель рукой, нажмите на то, что интересно, и прочитайте объяснение ниже.',
+    hint:'Потяните, чтобы повернуть модель', details:'Подробнее', faq:'Частые вопросы',
+    spec:'Гипотеза — экспериментально не подтверждена', model:'Проверенная наука',
+    free:'Бесплатно для учеников и учителей', reset:'Сброс', play:'Запустить движение', pause:'Остановить движение',
+    faster:'Быстрее', slower:'Медленнее', allPlanets:'Вся система', measure:'Измерить щели', measuring:'Измерение включено',
+    wave:'Режим: волна', particle:'Режим: частица', absorb:'Поглотить фотон', emit:'Излучить фотон',
+    addE:'Добавить электрон (+)', delE:'Убрать электрон (−)', explode:'Разобрать ядро', spin:'Автоповорот',
+    element:'Элемент', mass:'Масса', time:'Время', unzip:'Разъединить нити', zip:'Соединить нити',
+    branch:'Создать новую вселенную', dim4:'4-е измерение', precision:'Точность положения', fall:'Падающая звезда',
+    lang:'Язык', level:'Уровень', proton:'протон', neutron:'нейтрон', electron:'электрон', nucleus:'ядро' },
+  tab:{ atom:'Атом', solar:'Солнечная система', quantum:'Квантовый мир', blackhole:'Чёрная дыра',
+    bigbang:'Большой взрыв', dna:'ДНК', parallel:'Параллельные вселенные', dims:'Дополнительные измерения' },
+  k:{ diameter:'Диаметр', distance:'Расстояние от Солнца', year:'Год', day:'Сутки', moons:'Спутники', order:'Порядок от Солнца' },
+  pl:{ mercury:'Меркурий', venus:'Венера', earth:'Земля', mars:'Марс', jupiter:'Юпитер', saturn:'Сатурн', uranus:'Уран', neptune:'Нептун' },
+  pf:{ mercury:'Самая маленькая планета и ближайшая к Солнцу, почти без атмосферы.',
+    venus:'Самая горячая планета из-за парникового эффекта в плотной атмосфере.',
+    earth:'Единственная известная планета с жизнью и жидкой водой.',
+    mars:'Красная планета из-за оксида железа; здесь самый высокий вулкан системы.',
+    jupiter:'Самая большая планета; Большое красное пятно — шторм крупнее Земли.',
+    saturn:'Известна кольцами из льда и камня; плотность меньше воды.',
+    uranus:'Вращается почти лёжа на боку; метан даёт сине-зелёный цвет.',
+    neptune:'Самая далёкая планета, с самыми быстрыми ветрами в системе.' },
+  sc:{
+    atom:{ title:'Атом: мельчайшая частица, сохраняющая свойства элемента',
+      idea:'В центре атома — ядро из положительных протонов и нейтральных нейтронов, вокруг движутся отрицательные электроны по энергетическим уровням. Число протонов определяет элемент.',
+      d1:'Зарядовое число = число протонов. Массовое число = протоны + нейтроны.',
+      d2:'Атом электрически нейтрален, когда электронов столько же, сколько протонов.',
+      d3:'Потерял электроны — стал положительным ионом (катионом), приобрёл — отрицательным (анионом).',
+      q1:'Чем атом отличается от иона?', a1:'Атом нейтрален, а ион потерял или приобрёл электроны и поэтому заряжен.',
+      q2:'Почему электроны на фиксированных уровнях?', a2:'Электрону разрешены только определённые энергии, каждая на своём расстоянии от ядра.' },
+    solar:{ title:'Солнечная система: Солнце и восемь планет',
+      idea:'В центре — звезда Солнце, вокруг неё в одном направлении движутся восемь планет.',
+      d1:'Внутренние планеты небольшие и каменные, внешние — гораздо больше и в основном газовые.',
+      d2:'Размеры и расстояния здесь не в масштабе: в реальном масштабе планеты были бы точками.',
+      d3:'У каждой планеты свои год (оборот вокруг Солнца) и сутки (оборот вокруг оси).',
+      q1:'Почему Плутон не планета?', a1:'Он слишком мал и делит орбиту с другими телами, поэтому с 2006 года это карликовая планета.',
+      q2:'Что вокруг чего вращается?', a2:'Планеты — вокруг Солнца, спутники — вокруг планет.' },
+    quantum:{ title:'Квантовый мир: другие правила для очень малого',
+      idea:'У атомов и мелких частиц правила иные: частица ведёт себя и как волна, и как частица, а измерение меняет результат.',
+      d1:'Корпускулярно-волновой дуализм: две щели дают полосы интерференции, а измерение их убирает.',
+      d2:'Принцип неопределённости: нельзя одновременно точно знать положение и импульс.',
+      d3:'Энергетические уровни: электрон поднимается, поглощая фотон, и падает, излучая его.',
+      q1:'Это доказано?', a1:'Да, это повторяемые опыты; на них работают лазеры и транзисторы.',
+      q2:'Почему измерение меняет результат?', a2:'Измерение взаимодействует с частицей и меняет её состояние, разрушая интерференцию.' },
+    blackhole:{ title:'Чёрные дыры',
+      idea:'Чёрная дыра — область, где гравитация настолько сильна, что даже свет не выходит. Она образуется при сжатии массивной звезды.',
+      d1:'Горизонт событий — точка невозврата, и его радиус растёт с массой.',
+      d2:'Вокруг вращается диск газа и пыли, который разогревается и светится.',
+      d3:'Чем ближе вещество, тем быстрее и горячее оно движется, а на горизонте исчезает.',
+      q1:'Она затягивает всё?', a1:'Нет; на достаточном расстоянии можно вращаться вокруг неё, как вокруг любого тяжёлого тела.',
+      q2:'Как увидеть чёрное?', a2:'По эффектам: свет искривляется, горячий диск светится, соседние звёзды движутся очень быстро.' },
+    bigbang:{ title:'Большой взрыв',
+      idea:'Около 13,8 млрд лет назад Вселенная была гораздо горячее и плотнее, и с тех пор она расширяется.',
+      d1:'Галактики удаляются друг от друга, и чем дальше, тем быстрее.',
+      d2:'Это не взрыв в пространстве: расширяется само пространство.',
+      d3:'Реликтовое излучение — сильное свидетельство первого горячего этапа.',
+      q1:'Что было до этого?', a1:'Неизвестно; теории останавливаются на первом мгновении, это открытый вопрос.',
+      q2:'Во что расширяется Вселенная?', a2:'Ни во что известное — растягивается само пространство.' },
+    dna:{ title:'ДНК',
+      idea:'ДНК — длинная молекула в виде закрученной лестницы; в ней записаны инструкции для построения белков и работы клетки.',
+      d1:'Лестница закручена дважды, а её ступени — пары оснований: A с T, G с C.',
+      d2:'Порядок оснований — это код, который считывается и превращается в белки.',
+      d3:'При делении клетки нити расходятся, и каждая строит точную копию.',
+      q1:'Почему A соединяется только с T?', a1:'Их формы подходят друг к другу, как деталь и паз, поэтому копирование точное.',
+      q2:'Чем РНК отличается?', a2:'РНК одноцепочечная, вместо T использует U и служит рабочей копией кода.' },
+    parallel:{ title:'Параллельные вселенные (мультивселенная)', spec:true,
+      idea:'Предложенная идея в нескольких версиях: каждый возможный исход может быть отдельной вселенной. Экспериментальных доказательств пока нет.',
+      d1:'Многомировая интерпретация квантовой механики говорит, что каждое измерение создаёт новую ветвь.',
+      d2:'В космологии некоторые модели требуют очень далёких областей с другими законами.',
+      d3:'Ни один эксперимент это не подтвердил: это теория, а не установленный факт.',
+      q1:'Есть доказательства?', a1:'Экспериментальных нет; здесь это даётся как интерпретация.',
+      q2:'Зачем об этом говорят?', a2:'Идея следует из математических трактовок проверенных теорий, но трактовка — не доказательство.' },
+    dims:{ title:'Дополнительные измерения', spec:true,
+      idea:'Мы видим три пространственных измерения плюс время. Некоторым предложенным теориям нужны дополнительные, но прямых доказательств нет.',
+      d1:'Простая картинка: существо на плоской 2D-поверхности не видит третье измерение напрямую.',
+      d2:'Лишние измерения должны быть очень маленькими, иначе мы бы их замечали.',
+      d3:'Это идеи, изучаемые математически; экспериментально они не подтверждены.',
+      q1:'Сколько у нас измерений?', a1:'Три пространственных плюс время в теории относительности; остальные под вопросом.',
+      q2:'Почему мы их не чувствуем?', a2:'Они должны быть крошечными или проявляться только при очень высоких энергиях.' }
+  }
+},
+zh:{
+  dir:'ltr', name:'中文',
+  ui:{ title:'科学 <b>3D</b> 模型', sub:'用手指拖动模型，点你感兴趣的部分，然后在下面读解释。',
+    hint:'拖动可旋转模型', details:'更多细节', faq:'常见问题',
+    spec:'假说 — 尚未经实验证实', model:'已被证实的科学',
+    free:'学生和教师免费', reset:'重置', play:'开始运动', pause:'暂停运动',
+    faster:'更快', slower:'更慢', allPlanets:'整个系统', measure:'测量双缝', measuring:'测量已开启',
+    wave:'模式：波', particle:'模式：粒子', absorb:'吸收一个光子', emit:'发射一个光子',
+    addE:'增加电子 (+)', delE:'减少电子 (−)', explode:'拆开原子核', spin:'自动旋转',
+    element:'元素', mass:'质量', time:'时间', unzip:'解开两条链', zip:'合上两条链',
+    branch:'分出一个新宇宙', dim4:'第四维', precision:'位置精度', fall:'恒星落入',
+    lang:'语言', level:'层级', proton:'质子', neutron:'中子', electron:'电子', nucleus:'原子核' },
+  tab:{ atom:'原子', solar:'太阳系', quantum:'量子世界', blackhole:'黑洞',
+    bigbang:'大爆炸', dna:'DNA', parallel:'平行宇宙', dims:'额外维度' },
+  k:{ diameter:'直径', distance:'距太阳距离', year:'公转周期', day:'自转周期', moons:'卫星', order:'距太阳次序' },
+  pl:{ mercury:'水星', venus:'金星', earth:'地球', mars:'火星', jupiter:'木星', saturn:'土星', uranus:'天王星', neptune:'海王星' },
+  pf:{ mercury:'最小的行星，离太阳最近，几乎没有大气。',
+    venus:'最热的行星，浓密大气中的温室效应极强。',
+    earth:'已知唯一有生命和液态水的行星。',
+    mars:'红色的行星，因氧化铁而呈红色，拥有太阳系最高的火山。',
+    jupiter:'最大的行星，大红斑是比地球还大的风暴。',
+    saturn:'以冰和岩石组成的环闻名，密度比水还小。',
+    uranus:'几乎躺着自转，甲烷让它呈蓝绿色。',
+    neptune:'最远的行星，风速在太阳系中最快。' },
+  sc:{
+    atom:{ title:'原子：保持元素性质的最小单位',
+      idea:'原子中心是原子核，里面有带正电的质子和不带电的中子，核外是带负电的电子在不同能级上运动。质子数决定它是什么元素。',
+      d1:'原子序数 = 质子数；质量数 = 质子数 + 中子数。',
+      d2:'当电子数等于质子数时，原子整体不带电。',
+      d3:'失去电子就变成正离子（阳离子），得到电子就变成负离子（阴离子）。',
+      q1:'原子和离子有什么区别？', a1:'原子是中性的；离子失去或得到过电子，所以带电。',
+      q2:'为什么电子只在固定轨道上？', a2:'电子只被允许占据特定的能级，每个能级离核的距离不同。' },
+    solar:{ title:'太阳系：太阳和八颗行星',
+      idea:'太阳是位于中心的恒星，八颗行星沿同一方向绕它公转。',
+      d1:'内侧行星（水星、金星、地球、火星）小而多岩；外侧行星更大，主要由气体组成。',
+      d2:'这里的体积和距离不是真实比例——按真实比例，行星会小得像点。',
+      d3:'每颗行星都有自己的公转周期和自转周期，由距离和自转速度决定。',
+      q1:'为什么冥王星不算行星？', a1:'它太小，轨道上还有很多其他天体，2006年被重新划为矮行星。',
+      q2:'谁绕谁转？', a2:'行星绕太阳，卫星绕行星。' },
+    quantum:{ title:'量子世界：极小尺度的不同规则',
+      idea:'在原子和微小粒子世界里规则不同：粒子既像波又像粒子，而测量本身会改变结果。',
+      d1:'波粒二象性：双缝会产生干涉条纹，一旦测量粒子从哪条缝过，条纹就消失。',
+      d2:'不确定性原理：不可能同时精确知道位置和动量。',
+      d3:'能级：电子吸收光子跃迁到高能级，回落时放出光子。',
+      q1:'这些都被证实了吗？', a1:'是的，这是反复实验的结果，激光和晶体管都建立在这些规律上。',
+      q2:'为什么测量会改变结果？', a2:'测量与粒子相互作用并改变它的状态，从而破坏干涉。' },
+    blackhole:{ title:'黑洞',
+      idea:'黑洞是引力强到连光都逃不出的区域，由大质量恒星坍缩形成。',
+      d1:'事件视界是不可返回的边界，其半径随质量增大。',
+      d2:'周围有高速旋转的气体和尘埃盘，越转越热并发出光。',
+      d3:'物质越靠近，运动越快、温度越高，到视界处就消失了。',
+      q1:'它会把一切都吸进去吗？', a1:'不会；保持足够距离，就能像绕任何重物一样绕它运行。',
+      q2:'黑色的东西怎么看见？', a2:'通过它的影响：光线被弯曲，炽热的盘发光，附近恒星以极快速度运行。' },
+    bigbang:{ title:'大爆炸',
+      idea:'约138亿年前，宇宙比现在热得多、密得多，此后一直在膨胀。',
+      d1:'星系彼此远离，距离越远退行越快。',
+      d2:'这不是在空间中爆炸，而是空间本身在膨胀。',
+      d3:'宇宙微波背景辐射是那个炽热早期阶段的强有力证据。',
+      q1:'之前有什么？', a1:'目前不知道；现有理论停在最初一刻，这是开放的研究问题。',
+      q2:'宇宙膨胀到哪里去？', a2:'没有已知的“外面”——是空间本身在拉伸。' },
+    dna:{ title:'DNA',
+      idea:'DNA 是像扭曲梯子的长分子，携带细胞制造蛋白质和运转所需的指令。',
+      d1:'梯子绕自身两圈，横档是碱基对：A 与 T，G 与 C。',
+      d2:'碱基的排列顺序就是被读取并转成蛋白质的密码。',
+      d3:'细胞分裂时两条链分开，各自复制出一份完全相同的拷贝。',
+      q1:'为什么 A 只与 T 配对？', a1:'它们的形状像零件和卡槽一样互补，这让复制保持准确。',
+      q2:'RNA 有什么不同？', a2:'RNA 是单链，用 U 代替 T，是密码的工作拷贝。' },
+    parallel:{ title:'平行宇宙（多重宇宙）', spec:true,
+      idea:'一种有多种版本的假说：每个可能结果或许都属于另一个宇宙。目前没有任何实验证据。',
+      d1:'量子力学的多世界诠释认为，每次测量都把现实分出一个分支。',
+      d2:'在宇宙学中，一些模型需要极其遥远、规律不同的区域。',
+      d3:'没有实验证实过，所以这是理论想法，不是已确立的事实。',
+      q1:'有证据吗？', a1:'目前没有实验证据；这里只作为一种诠释来介绍。',
+      q2:'为什么科学家还讨论它？', a2:'它来自对已被检验理论的数学解读，而“解读”与“证据”是两回事。' },
+    dims:{ title:'额外维度', spec:true,
+      idea:'我们感受到三个空间维度加时间。一些假说理论需要额外的空间维度，目前没有直接证据。',
+      d1:'一个简单画面：生活在平面上的生物无法直接看到第三个维度。',
+      d2:'额外维度必须卷曲得非常小，我们才察觉不到。',
+      d3:'这些是用数学研究的想法，尚未被实验证实。',
+      q1:'我们有几个维度？', a1:'相对论中是三个空间维度加时间；更多维度仍在研究中。',
+      q2:'为什么我们感觉不到？', a2:'它们要么极小，要么只在极高能量下才显现。' }
+  }
+},
+fr:{
+  dir:'ltr', name:'Français',
+  ui:{ title:'Modèles scientifiques <b>3D</b>', sub:'Faites tourner le modèle avec la main, touchez ce qui vous intéresse, et lisez l’explication en dessous.',
+    hint:'Glissez pour faire tourner le modèle', details:'Plus de détails', faq:'Questions fréquentes',
+    spec:'Théorie proposée — non confirmée expérimentalement', model:'Science établie',
+    free:'Gratuit pour les élèves et les enseignants', reset:'Réinitialiser', play:'Lancer le mouvement', pause:'Arrêter le mouvement',
+    faster:'Plus vite', slower:'Plus lent', allPlanets:'Tout le système', measure:'Mesurer les fentes', measuring:'Mesure active',
+    wave:'Mode : onde', particle:'Mode : particule', absorb:'Absorber un photon', emit:'Émettre un photon',
+    addE:'Ajouter un électron (+)', delE:'Retirer un électron (−)', explode:'Séparer le noyau', spin:'Rotation auto',
+    element:'Élément', mass:'Masse', time:'Temps', unzip:'Séparer les brins', zip:'Refermer les brins',
+    branch:'Créer une nouvelle branche', dim4:'4e dimension', precision:'Précision de la position', fall:'Étoile qui tombe',
+    lang:'Langue', level:'Niveau', proton:'proton', neutron:'neutron', electron:'électron', nucleus:'noyau' },
+  tab:{ atom:'Atome', solar:'Système solaire', quantum:'Monde quantique', blackhole:'Trou noir',
+    bigbang:'Big Bang', dna:'ADN', parallel:'Univers parallèles', dims:'Dimensions supplémentaires' },
+  k:{ diameter:'Diamètre', distance:'Distance au Soleil', year:'Durée de l’année', day:'Durée du jour', moons:'Lunes', order:'Rang depuis le Soleil' },
+  pl:{ mercury:'Mercure', venus:'Vénus', earth:'Terre', mars:'Mars', jupiter:'Jupiter', saturn:'Saturne', uranus:'Uranus', neptune:'Neptune' },
+  pf:{ mercury:'La plus petite planète et la plus proche du Soleil, presque sans atmosphère.',
+    venus:'La planète la plus chaude, à cause de l’effet de serre de son atmosphère épaisse.',
+    earth:'La seule planète connue à abriter la vie et de l’eau liquide.',
+    mars:'La planète rouge, colorée par l’oxyde de fer, avec le plus haut volcan du système.',
+    jupiter:'La plus grande planète ; sa Grande Tache rouge est une tempête plus large que la Terre.',
+    saturn:'Célèbre pour ses anneaux de glace et de roche ; sa densité est inférieure à celle de l’eau.',
+    uranus:'Tourne presque couchée sur le côté ; le méthane lui donne sa couleur bleu-vert.',
+    neptune:'La planète la plus lointaine, avec les vents les plus rapides du système.' },
+  sc:{
+    atom:{ title:'L’atome : la plus petite unité qui garde les propriétés d’un élément',
+      idea:'Au centre, un noyau de protons positifs et de neutrons neutres ; autour, des électrons négatifs circulent sur des niveaux d’énergie. Le nombre de protons définit l’élément.',
+      d1:'Numéro atomique = nombre de protons. Nombre de masse = protons + neutrons.',
+      d2:'L’atome est électriquement neutre quand ses électrons égalent ses protons.',
+      d3:'S’il perd des électrons, il devient un ion positif (cation) ; s’il en gagne, un ion négatif (anion).',
+      q1:'Quelle différence entre atome et ion ?', a1:'L’atome est neutre ; l’ion a perdu ou gagné des électrons, il porte donc une charge.',
+      q2:'Pourquoi les électrons restent-ils sur des niveaux fixes ?', a2:'Seuls certains niveaux d’énergie leur sont permis, chacun à une distance donnée du noyau.' },
+    solar:{ title:'Le système solaire : le Soleil et huit planètes',
+      idea:'Le Soleil est une étoile au centre, et huit planètes tournent autour dans le même sens.',
+      d1:'Les planètes internes sont petites et rocheuses, les externes bien plus grandes et surtout gazeuses.',
+      d2:'Les tailles et les distances ne sont pas à l’échelle : à la vraie échelle, les planètes seraient des points.',
+      d3:'Chaque planète a sa propre année (un tour du Soleil) et son propre jour (une rotation).',
+      q1:'Pourquoi Pluton n’est-il plus une planète ?', a1:'Trop petit et partageant son orbite avec beaucoup d’autres corps, il est devenu planète naine en 2006.',
+      q2:'Qui tourne autour de qui ?', a2:'Les planètes autour du Soleil, les lunes autour des planètes.' },
+    quantum:{ title:'Le monde quantique : d’autres règles pour l’infiniment petit',
+      idea:'Chez les atomes et les petites particules, les règles changent : une particule se comporte à la fois comme une onde et comme un corpuscule, et la mesure modifie le résultat.',
+      d1:'Dualité onde-corpuscule : les deux fentes donnent des franges d’interférence, la mesure les efface.',
+      d2:'Incertitude : impossible de connaître position et quantité de mouvement avec une précision parfaite en même temps.',
+      d3:'Niveaux d’énergie : l’électron monte en absorbant un photon et redescend en en émettant un.',
+      q1:'Tout cela est-il établi ?', a1:'Oui : ce sont des résultats expérimentaux répétés, sur lesquels reposent lasers et transistors.',
+      q2:'Pourquoi la mesure change-t-elle le résultat ?', a2:'Elle interagit avec la particule et modifie son état, ce qui détruit l’interférence.' },
+    blackhole:{ title:'Les trous noirs',
+      idea:'Un trou noir est une région dont la gravité est si forte que même la lumière ne s’en échappe pas. Il se forme quand une étoile massive s’effondre.',
+      d1:'L’horizon des événements est le point de non-retour, et son rayon augmente avec la masse.',
+      d2:'Autour tourne un disque de gaz et de poussière qui chauffe jusqu’à briller.',
+      d3:'Plus la matière s’approche, plus elle va vite et chauffe, puis disparaît à l’horizon.',
+      q1:'Aspire-t-il tout ?', a1:'Non : à bonne distance, on peut orbiter autour comme autour de tout objet massif.',
+      q2:'Comment voir quelque chose de noir ?', a2:'Par ses effets : la lumière se courbe, le disque brille, les étoiles proches tournent très vite.' },
+    bigbang:{ title:'Le Big Bang',
+      idea:'Il y a environ 13,8 milliards d’années, l’univers était bien plus chaud et dense, et il s’étend depuis.',
+      d1:'Les galaxies s’éloignent les unes des autres, d’autant plus vite qu’elles sont loin.',
+      d2:'Ce n’est pas une explosion dans l’espace : c’est l’espace lui-même qui s’étend.',
+      d3:'Le fond diffus cosmologique est une preuve forte de cette première phase chaude.',
+      q1:'Que s’est-il passé avant ?', a1:'On ne sait pas ; les théories s’arrêtent au premier instant, c’est une question ouverte.',
+      q2:'L’univers s’étend dans quoi ?', a2:'Dans rien de connu : c’est l’espace qui s’étire.' },
+    dna:{ title:'L’ADN',
+      idea:'L’ADN est une longue molécule en forme d’échelle torsadée, qui porte les instructions pour fabriquer les protéines et faire fonctionner la cellule.',
+      d1:'L’échelle s’enroule deux fois, et ses barreaux sont des paires de bases : A avec T, G avec C.',
+      d2:'L’ordre des bases est le code lu puis traduit en protéines.',
+      d3:'Quand la cellule se divise, les brins se séparent et chacun construit une copie identique.',
+      q1:'Pourquoi A s’apparie-t-il seulement à T ?', a1:'Leurs formes s’emboîtent comme une pièce et son logement, ce qui rend la copie fidèle.',
+      q2:'Quelle différence avec l’ARN ?', a2:'L’ARN est simple brin, utilise U au lieu de T, et sert de copie de travail du code.' },
+    parallel:{ title:'Les univers parallèles (multivers)', spec:true,
+      idea:'Une idée proposée en plusieurs versions : chaque issue possible appartiendrait à un univers séparé. Aucune preuve expérimentale à ce jour.',
+      d1:'L’interprétation des mondes multiples dit que chaque mesure crée une nouvelle branche de la réalité.',
+      d2:'En cosmologie, certains modèles exigent des régions très lointaines avec d’autres lois.',
+      d3:'Aucune expérience ne l’a confirmée : c’est une idée théorique, pas un fait établi.',
+      q1:'Y a-t-il des preuves ?', a1:'Aucune preuve expérimentale ; c’est présenté ici comme une interprétation.',
+      q2:'Pourquoi en parler ?', a2:'Elle découle de lectures mathématiques de théories testées — mais une interprétation n’est pas une preuve.' },
+    dims:{ title:'Les dimensions supplémentaires', spec:true,
+      idea:'Nous percevons trois dimensions d’espace plus le temps. Certaines théories proposées exigent des dimensions d’espace en plus, sans preuve directe.',
+      d1:'Image simple : une créature sur une surface plane ne voit pas directement la troisième dimension.',
+      d2:'Ces dimensions devraient être enroulées si petites qu’on ne les remarque pas.',
+      d3:'Ce sont des idées étudiées mathématiquement, non confirmées expérimentalement.',
+      q1:'Combien de dimensions ?', a1:'Trois d’espace plus le temps en relativité ; les autres restent à l’étude.',
+      q2:'Pourquoi ne les sent-on pas ?', a2:'Elles seraient minuscules, ou visibles seulement à très haute énergie.' }
+  }
+},
+es:{
+  dir:'ltr', name:'Español',
+  ui:{ title:'Modelos científicos <b>3D</b>', sub:'Gira el modelo con la mano, toca lo que quieras saber y lee la explicación debajo.',
+    hint:'Arrastra para girar el modelo', details:'Más detalles', faq:'Preguntas frecuentes',
+    spec:'Teoría propuesta — no confirmada experimentalmente', model:'Ciencia establecida',
+    free:'Gratis para estudiantes y profesores', reset:'Reiniciar', play:'Iniciar movimiento', pause:'Pausar movimiento',
+    faster:'Más rápido', slower:'Más lento', allPlanets:'Todo el sistema', measure:'Medir las rendijas', measuring:'Medición activa',
+    wave:'Modo: onda', particle:'Modo: partícula', absorb:'Absorber un fotón', emit:'Emitir un fotón',
+    addE:'Añadir electrón (+)', delE:'Quitar electrón (−)', explode:'Separar el núcleo', spin:'Giro automático',
+    element:'Elemento', mass:'Masa', time:'Tiempo', unzip:'Separar las hebras', zip:'Unir las hebras',
+    branch:'Crear otra rama', dim4:'4.ª dimensión', precision:'Precisión de la posición', fall:'Estrella cayendo',
+    lang:'Idioma', level:'Nivel', proton:'protón', neutron:'neutrón', electron:'electrón', nucleus:'núcleo' },
+  tab:{ atom:'Átomo', solar:'Sistema solar', quantum:'Mundo cuántico', blackhole:'Agujero negro',
+    bigbang:'Big Bang', dna:'ADN', parallel:'Universos paralelos', dims:'Dimensiones extra' },
+  k:{ diameter:'Diámetro', distance:'Distancia al Sol', year:'Duración del año', day:'Duración del día', moons:'Lunas', order:'Orden desde el Sol' },
+  pl:{ mercury:'Mercurio', venus:'Venus', earth:'Tierra', mars:'Marte', jupiter:'Júpiter', saturn:'Saturno', uranus:'Urano', neptune:'Neptuno' },
+  pf:{ mercury:'El planeta más pequeño y el más cercano al Sol, casi sin atmósfera.',
+    venus:'El planeta más caliente por el efecto invernadero de su atmósfera densa.',
+    earth:'El único planeta conocido con vida y agua líquida.',
+    mars:'El planeta rojo por el óxido de hierro; tiene el volcán más alto del sistema.',
+    jupiter:'El planeta más grande; su Gran Mancha Roja es una tormenta mayor que la Tierra.',
+    saturn:'Famoso por sus anillos de hielo y roca; su densidad es menor que la del agua.',
+    uranus:'Gira casi de lado; el metano le da su color azul verdoso.',
+    neptune:'El planeta más lejano, con los vientos más rápidos del sistema.' },
+  sc:{
+    atom:{ title:'El átomo: la unidad más pequeña que conserva las propiedades de un elemento',
+      idea:'En el centro hay un núcleo con protones positivos y neutrones neutros; alrededor, electrones negativos giran en niveles de energía. El número de protones define el elemento.',
+      d1:'Número atómico = protones. Número másico = protones + neutrones.',
+      d2:'El átomo es eléctricamente neutro cuando sus electrones igualan a sus protones.',
+      d3:'Si pierde electrones se vuelve un ion positivo (catión); si los gana, un ion negativo (anión).',
+      q1:'¿Cuál es la diferencia entre átomo e ion?', a1:'El átomo es neutro; el ion perdió o ganó electrones, así que tiene carga.',
+      q2:'¿Por qué los electrones están en niveles fijos?', a2:'Solo se le permiten ciertos niveles de energía, cada uno a una distancia del núcleo.' },
+    solar:{ title:'El sistema solar: el Sol y ocho planetas',
+      idea:'El Sol es una estrella en el centro y ocho planetas giran a su alrededor en el mismo sentido.',
+      d1:'Los planetas interiores son pequeños y rocosos; los exteriores, mucho mayores y sobre todo gaseosos.',
+      d2:'Los tamaños y distancias no están a escala: a escala real serían puntos diminutos.',
+      d3:'Cada planeta tiene su año (una vuelta al Sol) y su día (un giro sobre sí mismo).',
+      q1:'¿Por qué Plutón no es un planeta?', a1:'Es muy pequeño y comparte su órbita con muchos cuerpos; en 2006 pasó a ser planeta enano.',
+      q2:'¿Qué gira alrededor de qué?', a2:'Los planetas alrededor del Sol; las lunas alrededor de los planetas.' },
+    quantum:{ title:'El mundo cuántico: otras reglas para lo muy pequeño',
+      idea:'Entre átomos y partículas pequeñas las reglas cambian: una partícula se comporta como onda y como partícula, y medir cambia el resultado.',
+      d1:'Dualidad onda-partícula: las dos rendijas dan franjas de interferencia y la medición las borra.',
+      d2:'Principio de incertidumbre: no se puede conocer posición y momento con precisión total a la vez.',
+      d3:'Niveles de energía: el electrón sube al absorber un fotón y baja al emitirlo.',
+      q1:'¿Esto está comprobado?', a1:'Sí: son resultados experimentales repetidos, y los láseres y transistores se basan en ellos.',
+      q2:'¿Por qué medir cambia el resultado?', a2:'La medición interactúa con la partícula y cambia su estado, lo que destruye la interferencia.' },
+    blackhole:{ title:'Los agujeros negros',
+      idea:'Un agujero negro es una región con gravedad tan intensa que ni la luz escapa. Se forma cuando una estrella masiva colapsa.',
+      d1:'El horizonte de sucesos es el punto sin retorno, y su radio crece con la masa.',
+      d2:'Alrededor gira un disco de gas y polvo que se calienta hasta brillar.',
+      d3:'Cuanto más cerca, más rápido y caliente se mueve la materia, y en el horizonte desaparece.',
+      q1:'¿Lo atrae todo?', a1:'No: a suficiente distancia se puede orbitar como alrededor de cualquier cuerpo pesado.',
+      q2:'¿Cómo ver algo negro?', a2:'Por sus efectos: la luz se curva, el disco brilla y las estrellas cercanas giran muy rápido.' },
+    bigbang:{ title:'El Big Bang',
+      idea:'Hace unos 13.800 millones de años el universo era mucho más caliente y denso, y desde entonces se expande.',
+      d1:'Las galaxias se alejan entre sí, y cuanto más lejos, más rápido.',
+      d2:'No es una explosión en el espacio: es el espacio mismo expandiéndose.',
+      d3:'La radiación de fondo de microondas es una prueba fuerte de esa primera etapa caliente.',
+      q1:'¿Qué hubo antes?', a1:'No lo sabemos; las teorías se detienen en el primer instante, es una pregunta abierta.',
+      q2:'¿Hacia dónde se expande?', a2:'Hacia nada conocido: lo que se estira es el propio espacio.' },
+    dna:{ title:'El ADN',
+      idea:'El ADN es una molécula larga en forma de escalera retorcida que guarda las instrucciones para fabricar proteínas y hacer funcionar la célula.',
+      d1:'La escalera se enrolla dos veces y sus peldaños son pares de bases: A con T, G con C.',
+      d2:'El orden de las bases es el código que se lee y se convierte en proteínas.',
+      d3:'Al dividirse la célula, las hebras se separan y cada una construye una copia idéntica.',
+      q1:'¿Por qué A se une solo con T?', a1:'Sus formas encajan como una pieza y su hueco, lo que mantiene la copia fiel.',
+      q2:'¿En qué se diferencia el ARN?', a2:'El ARN es de una sola hebra, usa U en lugar de T y sirve de copia de trabajo.' },
+    parallel:{ title:'Universos paralelos (multiverso)', spec:true,
+      idea:'Una idea propuesta con varias versiones: cada resultado posible pertenecería a un universo separado. No hay evidencia experimental hasta hoy.',
+      d1:'La interpretación de los muchos mundos dice que cada medición crea una rama de la realidad.',
+      d2:'En cosmología, algunos modelos necesitan regiones muy lejanas con otras leyes.',
+      d3:'Ningún experimento lo ha confirmado: es una idea teórica, no un hecho establecido.',
+      q1:'¿Hay pruebas?', a1:'Ninguna experimental; aquí se presenta como una interpretación.',
+      q2:'¿Por qué se discute?', a2:'Surge de lecturas matemáticas de teorías ya probadas, pero una interpretación no es una prueba.' },
+    dims:{ title:'Dimensiones extra', spec:true,
+      idea:'Percibimos tres dimensiones de espacio más el tiempo. Algunas teorías propuestas necesitan dimensiones extra, sin pruebas directas.',
+      d1:'Imagen simple: una criatura en una superficie plana no ve la tercera dimensión directamente.',
+      d2:'Esas dimensiones tendrían que estar enrolladas y ser muy pequeñas para no notarlas.',
+      d3:'Son ideas estudiadas matemáticamente, no confirmadas experimentalmente.',
+      q1:'¿Cuántas dimensiones hay?', a1:'Tres de espacio más el tiempo en la relatividad; las demás siguen en estudio.',
+      q2:'¿Por qué no las sentimos?', a2:'Serían diminutas o solo visibles a energías muy altas.' }
+  }
+}
+};
+
+I18N.ar.qm=['ازدواجية الموجة والجسيم','مبدأ عدم اليقين','التشابك الكمي','مستويات الطاقة'];
+I18N.en.qm=['Wave and particle','Uncertainty principle','Quantum entanglement','Energy levels'];
+I18N.ru.qm=['Volna i chastitsa','Printsip neopredelennosti','Kvantovaya zaputannost','Energeticheskie urovni'];
+I18N.zh.qm=['Bo yu lizi','Bu quedingxing yuanli','Liangzi jiuchan','Nengji'];
+I18N.fr.qm=['Onde et particule','Principe d incertitude','Intrication quantique','Niveaux d energie'];
+I18N.es.qm=['Onda y particula','Principio de incertidumbre','Entrelazamiento cuantico','Niveles de energia'];
+let LANG='ar', cur=I18N.ar;
+function tk(k){ return (cur.k&&cur.k[k])||k; }
+function tp(k){ return (cur.pl&&cur.pl[k])||(I18N.ar.pl[k]||k); }
+function tf(k){ return (cur.pf&&cur.pf[k])||(I18N.ar.pf[k]||''); }
+function sceneCard(id, extra){
+  const d = (cur.sc&&cur.sc[id]) || I18N.ar.sc[id];
+  let h = '<div class="card">';
+  if(d.spec) h += '<div class="spec">'+cur.ui.spec+'</div>';
+  h += '<h2><span class="dot"></span>'+d.title+'</h2><p class="lead">'+d.idea+'</p>';
+  const ds=[1,2,3].map(i=>d['d'+i]).filter(Boolean);
+  if(ds.length) h += '<details open><summary>'+cur.ui.details+'</summary><ul>'+ds.map(x=>'<li>'+x+'</li>').join('')+'</ul></details>';
+  const qa=[1,2].map(i=> d['q'+i] ? '<div class="qa"><b>'+d['q'+i]+'</b><p>'+d['a'+i]+'</p></div>' : '').filter(Boolean);
+  if(qa.length) h += '<details><summary>'+cur.ui.faq+'</summary>'+qa.join('')+'</details>';
+  if(extra) h += extra;
+  return h + '</div>';
+}
+
 /* ===== أدوات رياضية صغيرة (بدون أي مكتبات) ===== */
 const M4 = {
   id(){ return [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]; },
@@ -614,58 +1156,30 @@ const atomScene = (function(){
   }
   function card(){
     const c = shellCounts(electrons).filter(x=>x>0);
-    let state, cls = '';
-    if(electrons === PROTONS) state = 'الحالة دلوقتي: ذرة صوديوم متعادلة — ' + electrons + ' إلكترون مقابل ' + PROTONS + ' بروتون، فالشحنة الكلية صفر.';
-    else if(electrons < PROTONS){ const d = PROTONS - electrons; state = 'الحالة دلوقتي: أيون صوديوم موجب (كاتيون) Na⁺ — فقدت ' + d + (d===1?' إلكترون':' إلكترونات') + '، فالشحنة بقت +' + d + '.'; cls = 'warn'; }
-    else { const d = electrons - PROTONS; state = 'الحالة دلوقتي: أيون صوديوم سالب (أنيون) Na⁻ — كسبت ' + d + (d===1?' إلكترون':' إلكترونات') + '، فالشحنة بقت −' + d + '.'; cls = 'warn'; }
-    cardEl.innerHTML = `
-      <div class="card">
-        <h2><span class="dot"></span>الذرة: أصغر وحدة بتحمل خصائص العنصر</h2>
-        <p>كل ذرة ليها <b>نواة</b> في النص، وحواليها <b>إلكترونات</b> بتلف في مدارات اسمها مستويات الطاقة. النواة نفسها فيها نوعين من الجسيمات: بروتونات ونيوترونات.</p>
-        <ul>
-          <li><b>البروتون</b>: شحنته موجبة، وعدده هو <b>العدد الذري</b> اللي بيحدد نوع العنصر.</li>
-          <li><b>النيوترون</b>: مفيش عنده شحنة، وبيزود كتلة النواة.</li>
-          <li><b>الإلكترون</b>: شحنته سالبة، وبيتحرك في مستوى طاقة حوالين النواة.</li>
-        </ul>
-        <div class="kv">
-          <div><span>المجسم اللي قدامك</span>ذرة صوديوم (Na)</div>
-          <div><span>العدد الذري</span>11 (عدد البروتونات)</div>
-          <div><span>العدد الكتلي</span>23 (11 بروتون + 12 نيوترون)</div>
-          <div><span>توزيع الإلكترونات</span>${c.join(' ، ')}</div>
-        </div>
-        <div class="two">
-          <div><h3>الذرة</h3><p>عدد الإلكترونات = عدد البروتونات، فالذرة <b>متعادلة كهربيًا</b> وشحنتها صفر.</p></div>
-          <div><h3>الأيون</h3><p>لو فقدت إلكترونات بقت <b>أيون موجب (كاتيون)</b>، ولو كسبت إلكترونات بقت <b>أيون سالب (أنيون)</b>.</p></div>
-        </div>
-        <div class="state ${cls}">${state}</div>
-      </div>`;
+    const extra = '<div class="kv"><div><span>'+cur.k.element+'</span>Na</div>'
+      + '<div><span>'+cur.ui.level+'</span>'+c.join(' , ')+'</div></div>'
+      + '<div class="state'+(electrons!==PROTONS?' warn':'')+'">'+cur.st(electrons, PROTONS)+'</div>';
+    cardEl.innerHTML = sceneCard('atom', extra);
   }
   function controls(){
     controlsEl.innerHTML = '';
-    btn('شيل إلكترون (−)', ()=>{
-      if(electrons > 1){ electrons--; card(); setBadge('أيون'); }
-    });
-    btn('ضيف إلكترون (+)', ()=>{
-      if(electrons < 12){ electrons++; card(); setBadge('أيون'); }
-    });
-    const eb = btn('فكك النواة', (b)=>{
-      explodeTarget = explodeTarget ? 0 : 1;
-      b.classList.toggle('on', !!explodeTarget);
-    });
-    btn('إعادة ضبط', ()=>{ electrons = 11; explodeTarget = 0; card(); setBadge(''); controls(); });
-    const rb = btn('لف تلقائي', (b)=>{ rotOn = !rotOn; b.classList.toggle('on', rotOn); });
+    btn(cur.ui.delE, ()=>{ if(electrons > 1){ electrons--; card(); setBadge(''); } });
+    btn(cur.ui.addE, ()=>{ if(electrons < 12){ electrons++; card(); setBadge(''); } });
+    btn(cur.ui.explode, (b)=>{ explodeTarget = explodeTarget ? 0 : 1; b.classList.toggle('on', !!explodeTarget); });
+    btn(cur.ui.reset, ()=>{ electrons = 11; explodeTarget = 0; card(); setBadge(''); controls(); });
+    const rb = btn(cur.ui.spin, (b)=>{ rotOn = !rotOn; b.classList.toggle('on', rotOn); });
     rb.classList.add('on');
     card();
   }
   function tap(x,y){
     const nuc = project([0,0,0]);
     let best = null, bd = 1e9;
-    if(nuc){ const d = Math.hypot(nuc.x-x, nuc.y-y); if(d < 46){ best = 'النواة: 11 بروتون (+) و12 نيوترون'; bd = d; } }
+    if(nuc){ const d = Math.hypot(nuc.x-x, nuc.y-y); if(d < 46){ best = cur.ui.nucleus+': '+PROTONS+' '+cur.ui.proton+' + '+NEUTRONS+' '+cur.ui.neutron; bd = d; } }
     for(let i=0;i<electrons;i++){
       const p = electronPos(i); if(!p) continue;
-      const s = project(p); if(!s) continue;
-      const d = Math.hypot(s.x-x, s.y-y);
-      if(d < 30 && d < bd){ bd = d; best = 'إلكترون: شحنة سالبة، بيلف في مستوى طاقة'; }
+      const sp = project(p); if(!sp) continue;
+      const d = Math.hypot(sp.x-x, sp.y-y);
+      if(d < 30 && d < bd){ bd = d; best = cur.ui.electron; }
     }
     setBadge(best || '');
   }
@@ -675,14 +1189,14 @@ const atomScene = (function(){
 /* ===== ٢) المجموعة الشمسية ===== */
 const solarScene = (function(){
   const P = [
-    {n:'عطارد', r:0.20, o:1.95, c:'#b8b2a6', yr:0.24, d:'4,879 كم', dist:'57.9 مليون كم', year:'88 يوم أرضي', day:'59 يوم أرضي', moons:'0', note:'أصغر كواكب المجموعة وأقربها للشمس. مفيش عنده غلاف جوي تقريبًا، فالحرارة بتتغير من +430°م بالنهار لـ −180°م بالليل.'},
-    {n:'الزهرة', r:0.30, o:2.45, c:'#e9c07d', yr:0.62, d:'12,104 كم', dist:'108.2 مليون كم', year:'225 يوم أرضي', day:'243 يوم أرضي', moons:'0', note:'أشد الكواكب سخونة (حوالي 465°م) بسبب الاحتباس الحراري في غلافه السميك من ثاني أكسيد الكربون. وبيلف حول نفسه في اتجاه معاكس للأرض.'},
-    {n:'الأرض', r:0.32, o:3.0, c:'#4f97dd', yr:1, d:'12,742 كم', dist:'149.6 مليون كم', year:'365.25 يوم', day:'24 ساعة', moons:'1 (القمر)', note:'الكوكب الوحيد اللي معروف إن فيه حياة، وفيه مياه سائلة على سطحه.'},
-    {n:'المريخ', r:0.25, o:3.6, c:'#c05a34', yr:1.88, d:'6,779 كم', dist:'227.9 مليون كم', year:'687 يوم أرضي', day:'24.6 ساعة', moons:'2 (فوبوس وديموس)', note:'الكوكب الأحمر بسبب أكسيد الحديد في ترابه، وفيه أعلى بركان في المجموعة الشمسية (أوليمبوس مونس).'},
-    {n:'المشتري', r:0.85, o:4.95, c:'#d8a86c', yr:11.86, d:'139,820 كم', dist:'778.5 مليون كم', year:'11.9 سنة أرضية', day:'9.9 ساعة', moons:'أكثر من 90 قمر', note:'أكبر كواكب المجموعة الشمسية. البقعة الحمراء العظيمة اللي عليه عاصفة أكبر من الأرض.'},
-    {n:'زحل', r:0.74, o:6.15, c:'#e3cd9a', yr:29.4, d:'116,460 كم', dist:'1,432 مليون كم', year:'29.4 سنة أرضية', day:'10.7 ساعة', moons:'أكثر من 270 قمر', note:'أشهر كوكب ليه حلقات، وهي مكوّنة من جليد وصخور. كثافته أقل من كثافة الماء.'},
-    {n:'أورانوس', r:0.52, o:7.0, c:'#8fd3d6', yr:84, d:'50,724 كم', dist:'2,867 مليون كم', year:'84 سنة أرضية', day:'17.2 ساعة', moons:'أكثر من 25 قمر', note:'بيلف على جانبه تقريبًا (ميل محوره حوالي 98°)، ولونه أزرق مخضر بسبب غاز الميثان.'},
-    {n:'نبتون', r:0.50, o:7.75, c:'#4f6fd6', yr:164.8, d:'49,244 كم', dist:'4,515 مليون كم', year:'164 سنة أرضية', day:'16.1 ساعة', moons:'أكثر من 14 قمر', note:'أبعد كوكب عن الشمس، وفيه أسرع رياح في المجموعة الشمسية (حوالي 2,100 كم/س).'}
+    {id:'mercury', r:0.20, o:1.95, c:'#b8b2a6', yr:0.24, d:'4,879 km', dist:'57.9 M km', year:'88 d', day:'59 d', moons:'0'},
+    {id:'venus',   r:0.30, o:2.45, c:'#e9c07d', yr:0.62, d:'12,104 km', dist:'108.2 M km', year:'225 d', day:'243 d', moons:'0'},
+    {id:'earth',   r:0.32, o:3.00, c:'#4f97dd', yr:1.00, d:'12,742 km', dist:'149.6 M km', year:'365.25 d', day:'24 h', moons:'1'},
+    {id:'mars',    r:0.25, o:3.60, c:'#c05a34', yr:1.88, d:'6,779 km', dist:'227.9 M km', year:'687 d', day:'24.6 h', moons:'2'},
+    {id:'jupiter', r:0.85, o:4.95, c:'#d8a86c', yr:11.86, d:'139,820 km', dist:'778.5 M km', year:'11.9 y', day:'9.9 h', moons:'90+'},
+    {id:'saturn',  r:0.74, o:6.15, c:'#e3cd9a', yr:29.4, d:'116,460 km', dist:'1,432 M km', year:'29.4 y', day:'10.7 h', moons:'270+'},
+    {id:'uranus',  r:0.52, o:7.00, c:'#8fd3d6', yr:84.0, d:'50,724 km', dist:'2,867 M km', year:'84 y', day:'17.2 h', moons:'25+'},
+    {id:'neptune', r:0.50, o:7.75, c:'#4f6fd6', yr:164.8, d:'49,244 km', dist:'4,515 M km', year:'164 y', day:'16.1 h', moons:'14+'}
   ];
   let t = 0, sel = -1, speed = 1, playing = true, stars = null, sunGlow = null, selGlow = null;
   const angles = P.map((_,i)=> i*0.9);
@@ -747,96 +1261,38 @@ const solarScene = (function(){
         if(clash) continue;
       }
       placed.push({x:lx, y:y});
-      lab.push({x:lx, y:y, text:P[i].n, on:i===sel});
+      lab.push({x:lx, y:y, text:tp(P[i].id), on:i===sel});
     }
     setLabels(lab);
   }
   function card(){
-    if(sel < 0){
-      cardEl.innerHTML = `
-        <div class="card">
-          <h2><span class="dot"></span>المجموعة الشمسية: الشمس وثمانية كواكب</h2>
-          <p>الشمس نجم في مركز المجموعة، وحواليها بتلف ثمانية كواكب بالترتيب ده: <b>عطارد، الزهرة، الأرض، المريخ، المشتري، زحل، أورانوس، نبتون</b>. دوس على أي كوكب في المجسم عشان يظهر كارت معلوماته.</p>
-          <ul>
-            <li><b>الكواكب الداخلية</b> (عطارد، الزهرة، الأرض، المريخ): صغيرة وحجرية.</li>
-            <li><b>الكواكب الخارجية</b> (المشتري، زحل، أورانوس، نبتون): أكبر بكثير ومكوّنة أساسًا من غازات.</li>
-            <li>كل الكواكب بتلف حول الشمس في نفس الاتجاه، وكل واحد ليه مداره الخاص.</li>
-          </ul>
-          <div class="state">ملاحظة مهمة: الأحجام والمسافات في المجسم ده <b>مش بمقياس حقيقي</b> — لو كانت بمقياس حقيقي الشمس كانت هتبقى أكبر بكتير والمسافات أطول بمراحل، والكواكب كانت هتبان نقط صغيرة.</div>
-        </div>`;
-      return;
-    }
+    if(sel < 0){ cardEl.innerHTML = sceneCard('solar'); return; }
     const p = P[sel];
-    cardEl.innerHTML = `
-      <div class="card">
-        <h2><span class="dot"></span>${p.n}</h2>
-        <div class="kv">
-          <div><span>القطر</span>${p.d}</div>
-          <div><span>البعد عن الشمس</span>${p.dist}</div>
-          <div><span>مدة السنة</span>${p.year}</div>
-          <div><span>مدة اليوم</span>${p.day}</div>
-          <div><span>الأقمار</span>${p.moons}</div>
-          <div><span>ترتيبه من الشمس</span>${sel+1}</div>
-        </div>
-        <p>${p.note}</p>
-        <div class="state">دوس على كوكب تاني في المجسم، أو «المجموعة كلها» ترجع للشرح العام.</div>
-      </div>`;
+    const rows = [[cur.k.diameter,p.d],[cur.k.distance,p.dist],[cur.k.year,p.year],[cur.k.day,p.day],[cur.k.moons,p.moons],[cur.k.order,String(sel+1)]];
+    const kv = '<div class="kv">'+rows.map(r=>'<div><span>'+r[0]+'</span>'+r[1]+'</div>').join('')+'</div>';
+    cardEl.innerHTML = sceneCard('solar', kv + '<p>'+tf(p.id)+'</p>');
   }
   function controls(){
     controlsEl.innerHTML = '';
-    const pb = btn(playing ? 'إيقاف الحركة' : 'تشغيل الحركة', (b)=>{ playing = !playing; b.textContent = playing ? 'إيقاف الحركة' : 'تشغيل الحركة'; });
-    if(!playing) pb.classList.remove('on');
-    btn('أسرع', ()=>{ speed = Math.min(4, speed + 0.5); });
-    btn('أبطأ', ()=>{ speed = Math.max(0.2, speed - 0.5); });
-    btn('المجموعة كلها', ()=>{ sel = -1; setBadge(''); card(); controls(); });
+    btn(playing ? cur.ui.pause : cur.ui.play, (b)=>{ playing = !playing; b.textContent = playing ? cur.ui.pause : cur.ui.play; });
+    btn(cur.ui.faster, ()=>{ speed = Math.min(4, speed + 0.5); });
+    btn(cur.ui.slower, ()=>{ speed = Math.max(0.2, speed - 0.5); });
+    btn(cur.ui.allPlanets, ()=>{ sel = -1; setBadge(''); card(); });
     card();
   }
   function tap(x,y){
     let best = -1, bd = 1e9;
     for(let i=0;i<P.length;i++){
-      const s = project(planetPos(i)); if(!s) continue;
-      const d = Math.hypot(s.x-x, s.y-y);
-      const lim = Math.max(26, 90/Math.max(1, s.w));
+      const sp = project(planetPos(i)); if(!sp) continue;
+      const d = Math.hypot(sp.x-x, sp.y-y);
+      const lim = Math.max(26, 90/Math.max(1, sp.w));
       if(d < lim && d < bd){ bd = d; best = i; }
     }
-    if(best >= 0){ sel = best; setBadge(P[best].n); card(); controls(); }
-    else { sel = -1; setBadge(''); card(); controls(); }
+    if(best >= 0){ sel = best; setBadge(tp(P[best].id)); card(); }
+    else { sel = -1; setBadge(''); card(); }
   }
-  return {init, frame, controls, tap, update(){}, cam:{yaw:0.55,pitch:0.95,dist:18.5,target:[0,0,0]}};
+  return {init, frame, controls, tap, update(){}, cam:{yaw:0.55,pitch:0.95,dist:20.5,target:[0,0,0]} };
 })();
-
-/* ===== خطوط عامة ===== */
-function segBuf(){
-  if(meshCache.seg) return meshCache.seg;
-  const b = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, b);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0,0, 0,1,0]), gl.STATIC_DRAW);
-  return meshCache.seg = b;
-}
-function polyBuf(arr){
-  const b = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, b);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
-  return b;
-}
-function drawSeg(model, color, alpha){
-  gl.useProgram(PL.p);
-  gl.uniformMatrix4fv(PL.u.uModel, false, model);
-  gl.uniform3f(PL.u.uColor, color[0], color[1], color[2]);
-  gl.uniform1f(PL.u.uAlpha, alpha);
-  gl.bindBuffer(gl.ARRAY_BUFFER, segBuf());
-  gl.enableVertexAttribArray(PL.a.aPos); gl.vertexAttribPointer(PL.a.aPos, 3, gl.FLOAT, false, 0, 0);
-  gl.drawArrays(gl.LINES, 0, 2);
-}
-function drawPoly(buf, n, color, alpha, mode){
-  gl.useProgram(PL.p);
-  gl.uniformMatrix4fv(PL.u.uModel, false, M4.id());
-  gl.uniform3f(PL.u.uColor, color[0], color[1], color[2]);
-  gl.uniform1f(PL.u.uAlpha, alpha);
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.enableVertexAttribArray(PL.a.aPos); gl.vertexAttribPointer(PL.a.aPos, 3, gl.FLOAT, false, 0, 0);
-  gl.drawArrays(mode || gl.LINE_STRIP, 0, n);
-}
 
 /* ===== ٣) عالم الكم ===== */
 const quantumScene = (function(){
@@ -1030,115 +1486,358 @@ const quantumScene = (function(){
     else if(mode === 'ent') frameEnt(dt);
     else frameLvl(dt);
   }
-  function card(){
-    let h = '';
-    if(mode === 'slit'){
-      h = `<div class="card">
-        <h2><span class="dot"></span>ازدواجية الموجة والجسيم</h2>
-        <p>الضوء والإلكترونات مش دائمًا بيتصرفوا كجسيمات صغيرة. لو عدّت من <b>شقين</b> من غير ما تراقبها، بتوصل الشاشة على شكل <b>خطوط تداخل</b> — كأنها موجة عدّت من الشقين مع بعض. ولو قِست الشقوف عشان تعرف كل جسيم عدّى منين، خطوط التداخل بتختفي وبيبقى <b>شريطين</b> بس، زي أي جسيم عادي.</p>
-        <ul>
-          <li><b>وضع الموجة</b>: خطوط تداخل واضحة (نتيجة تراكب الموجتين).</li>
-          <li><b>وضع الجسيم</b> أو <b>القياس</b>: شريطين بس، لأن القياس بيدمّر التداخل.</li>
-        </ul>
-        <div class="state">دوس على «جسيم / موجة» و«قِس الشقوف» وشوف الفرق على الشاشة. التجربة الحقيقية بتتعمل بشقين دقيقين وشاشة، والمجسم ده تمثيل مبسّط ليها.</div>
-      </div>`;
-    } else if(mode === 'unc'){
-      const sx = 1.0 - 0.85*uncV, sp = 0.10 + 0.75*uncV;
-      const dx = (sx*1.1).toFixed(2), dp = (1/(sx*1.1)).toFixed(2);
-      h = `<div class="card">
-        <h2><span class="dot"></span>مبدأ عدم اليقين (هايزنبرج)</h2>
-        <p>مستحيل تحدد <b>مكان</b> الجسيم و<b>كمية حركته</b> (سرعته × كتلته) بدقة كاملة في نفس اللحظة. كل ما تعرف المكان بدقة أكتر، السرعة تبقى أقل وضوحًا، والعكس.</p>
-        <div class="state">Δx × Δp ≥ ħ/2 — العلاقة دي بتقول إن حاصل ضرب عدم اليقين في الاتنين ما ينفعش يبقى صفر.</div>
-        <ul>
-          <li>حرّك الشريط ناحية «مكان محدد»: السحابة بتضيق، وسهم السرعة بيتلخبط وبيطول مداه.</li>
-          <li>حرّكه ناحية «سرعة محددة»: سهم السرعة بيبقى واضح، ومكان الجسيم بيتوزع على مساحة أوسع.</li>
-        </ul>
-        <p>المجسم ده تقريبي: الأرقام اللي فوق مش محسوبة بوحدات فيزيائية حقيقية، بس بتوضح العلاقة العكسية.</p>
-      </div>`;
-    } else if(mode === 'ent'){
-      h = `<div class="card">
-        <h2><span class="dot"></span>التشابك الكمي</h2>
-        <p>لو جسيمين بقوا <b>متشابكين</b>، قياس صفة في واحد (زي اتجاه الدوران) بيحدد فورًا الصفة المقابلة في التاني، مهما كانت المسافة بينهم. الحالتين بقوا مرتبطين كحالة واحدة.</p>
-        <ul>
-          <li>دوس «قِس الجسيم الأول»: هيطلع دوران عشوائي، والتاني هيبقى عكسه بالظبط.</li>
-          <li>الارتباط ده <b>مش</b> نقل معلومات أسرع من الضوء: ما ينفعش تعرف نتيجة القياس عندك قبل ما توصلك برسالة عادية.</li>
-        </ul>
-        <div class="state">الخط المتموّج بين الجسيمين بيرمز للارتباط، مش لحبل أو قوة بتمر بينهم.</div>
-      </div>`;
-    } else {
-      h = `<div class="card">
-        <h2><span class="dot"></span>مستويات الطاقة</h2>
-        <p>الإلكترون جوه الذرة ما ينفعش يبقى في أي مكان؛ مسموح له بمستويات طاقة محددة بس (كمّات).</p>
-        <ul>
-          <li><b>امتصاص</b>: لو الفوتون طاقته بتساوي الفرق بين مستويين، الإلكترون بيطلع للمستوى الأعلى.</li>
-          <li><b>انبعاث</b>: لما يرجع للمستوى الأقل، بيبعث فوتون طاقته بتساوي نفس الفرق.</li>
-          <li>كل فرق طاقة ليه لون معيّن، وعشان كده كل عنصر ليه <b>خطوط طيف</b> مميزة.</li>
-        </ul>
-        <div class="state">دوس «امتصاص فوتون» وشوف الإلكترون بيطلع، وبعدها بيرجع وينبعث فوتون.</div>
-      </div>`;
-    }
-    cardEl.innerHTML = h;
-  }
   const CAMPRESET = {slit:{yaw:0.45,pitch:0.42,dist:6.8}, unc:{yaw:0.18,pitch:0.10,dist:3.6}, ent:{yaw:0.0,pitch:0.06,dist:4.6}, lvl:{yaw:0.0,pitch:0.34,dist:4.9}};
+  function card(){ cardEl.innerHTML = sceneCard('quantum'); }
   function controls(){
     controlsEl.innerHTML = '';
     const cp = CAMPRESET[mode];
     if(cp){ CAM.yaw = cp.yaw; CAM.pitch = cp.pitch; CAM.dist = cp.dist; }
     CAM.target = (mode === 'slit') ? [0,0,0.35] : [0,0,0];
-    MODES.forEach(m=>{
-      const b = btn(m.t, ()=>{ mode = m.id; init(); controls(); card(); setBadge(''); }, mode === m.id ? 'on' : '');
+    MODES.forEach((m,mi)=>{
+      btn(cur.qm[mi], ()=>{ mode = m.id; init(); controls(); setBadge(''); }, mode === m.id ? 'on' : '');
     });
     if(mode === 'slit'){
-      const b1 = btn(slitWave ? 'وضع: موجة' : 'وضع: جسيم', (b)=>{
-        slitWave = !slitWave; b.textContent = slitWave ? 'وضع: موجة' : 'وضع: جسيم'; initSlit();
+      const b1 = btn(slitWave ? cur.ui.wave : cur.ui.particle, (b)=>{
+        slitWave = !slitWave; b.textContent = slitWave ? cur.ui.wave : cur.ui.particle; initSlit();
       });
       b1.classList.toggle('on', slitWave);
-      const b2 = btn(slitMeasured ? 'القياس شغّال' : 'قِس الشقوف', (b)=>{
+      const b2 = btn(slitMeasured ? cur.ui.measuring : cur.ui.measure, (b)=>{
         slitMeasured = !slitMeasured; b.classList.toggle('on', slitMeasured);
-        b.textContent = slitMeasured ? 'القياس شغّال' : 'قِس الشقوف'; initSlit();
+        b.textContent = slitMeasured ? cur.ui.measuring : cur.ui.measure; initSlit();
       });
     } else if(mode === 'unc'){
-      rangeRow('دقة المكان', 0, 1, uncV, 0.01, (v)=>{ uncV = v; initUnc(); card(); });
+      rangeRow(cur.ui.precision, 0, 1, uncV, 0.01, (v)=>{ uncV = v; initUnc(); });
     } else if(mode === 'ent'){
-      btn('قِس الجسيم الأول', ()=>{ entSpin = Math.random() < 0.5 ? 1 : -1; entAnim = 1; setBadge('القياس تم — الجسيم التاني أخد العكس فورًا'); });
-      btn('إعادة ضبط', ()=>{ entSpin = 0; entAnim = 0; setBadge(''); });
+      btn(cur.ui.measure, ()=>{ entSpin = Math.random() < 0.5 ? 1 : -1; entAnim = 1; setBadge(''); });
+      btn(cur.ui.reset, ()=>{ entSpin = 0; entAnim = 0; setBadge(''); });
     } else {
-      btn('امتصاص فوتون', ()=>{
+      btn(cur.ui.absorb, ()=>{
         photon = {from:[3.4,1.9,0.8], to:[0.35,0.1,0.1], p:0, sp:0.85, c:[0.75,0.6,1]};
-        lvlTarget = 2; lvlPhase = 0; setBadge('الإلكترون طلع لمستوى أعلى');
+        lvlTarget = 2; lvlPhase = 0; setBadge('');
       });
-      btn('إعادة ضبط', ()=>{ initLvl(); setBadge(''); });
+      btn(cur.ui.reset, ()=>{ initLvl(); setBadge(''); });
     }
     card();
   }
   function tap(x,y){
     if(mode === 'ent'){
       const a = project([-1.25,0,0]);
-      if(a && Math.hypot(a.x-x, a.y-y) < 46){
-        entSpin = Math.random() < 0.5 ? 1 : -1; entAnim = 1;
-        setBadge('قِست الجسيم الأول — التاني أخد العكس');
-      }
+      if(a && Math.hypot(a.x-x, a.y-y) < 46){ entSpin = Math.random() < 0.5 ? 1 : -1; entAnim = 1; }
     } else if(mode === 'lvl'){
       const a = project([0,0,0]);
       if(a && Math.hypot(a.x-x, a.y-y) < 90){
         photon = {from:[3.4,1.9,0.8], to:[0.35,0.1,0.1], p:0, sp:0.85, c:[0.75,0.6,1]};
-        lvlTarget = 2; lvlPhase = 0; setBadge('امتصاص فوتون');
+        lvlTarget = 2; lvlPhase = 0;
       }
     }
   }
-  return {init, frame, controls, tap, update(){}, cam:{yaw:0.0,pitch:0.12,dist:6.2,target:[0,0,0]}};
+  return {init, frame, controls, tap, update(){}, cam:{yaw:0.0,pitch:0.12,dist:6.2,target:[0,0,0]} };
+})();
+
+
+/* ===== خطوط عامة ===== */
+function segBuf(){
+  if(meshCache.seg) return meshCache.seg;
+  const b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0,0, 0,1,0]), gl.STATIC_DRAW);
+  return meshCache.seg = b;
+}
+function polyBuf(arr){
+  const b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.DYNAMIC_DRAW);
+  return b;
+}
+function drawSeg(model, color, alpha){
+  gl.useProgram(PL.p);
+  gl.uniformMatrix4fv(PL.u.uModel, false, model);
+  gl.uniform3f(PL.u.uColor, color[0], color[1], color[2]);
+  gl.uniform1f(PL.u.uAlpha, alpha);
+  gl.bindBuffer(gl.ARRAY_BUFFER, segBuf());
+  gl.enableVertexAttribArray(PL.a.aPos); gl.vertexAttribPointer(PL.a.aPos, 3, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(gl.LINES, 0, 2);
+}
+function drawPoly(buf, n, color, alpha, mode){
+  gl.useProgram(PL.p);
+  gl.uniformMatrix4fv(PL.u.uModel, false, M4.id());
+  gl.uniform3f(PL.u.uColor, color[0], color[1], color[2]);
+  gl.uniform1f(PL.u.uAlpha, alpha);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.enableVertexAttribArray(PL.a.aPos); gl.vertexAttribPointer(PL.a.aPos, 3, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(mode || gl.LINE_STRIP, 0, n);
+}
+
+/* ===== ٤) الثقب الأسود ===== */
+const blackholeScene = (function(){
+  let mass = 1, t = 0, star = null, stars = null, ring = null, glow = null, diskA = null;
+  function init(){
+    const s=[];
+    for(let i=0;i<120;i++){
+      const u=Math.random()*2-1, th=Math.random()*Math.PI*2, rr=40+Math.random()*40, rad=Math.sqrt(1-u*u);
+      s.push(Math.cos(th)*rad*rr, u*rr, Math.sin(th)*rad*rr, 0.8,0.85,1, 4+Math.random()*4);
+    }
+    stars = makePoints(s);
+    if(!ring) ring = makePoints(new Array(7*72).fill(0));
+    if(!glow) glow = makePoints([[0,0,0,1,0.9,0.6,2]]);
+    star = null;
+  }
+  function R(){ return 0.5 + mass*0.42; }
+  function frame(dt){
+    t += dt;
+    gl.disable(gl.DEPTH_TEST); beginGlow(); drawPoints(stars,1); endGlow(); gl.enable(gl.DEPTH_TEST);
+    const r = R();
+    gl.useProgram(PM.p);
+    drawMesh(sphereMesh(26,18), M4.trs([0,0,0],[r,r,r],{x:0,y:0,z:0}), [0.03,0.03,0.05], 0.0);
+    const cols = [[1,0.45,0.12],[1,0.6,0.2],[1,0.75,0.32],[1,0.88,0.55]];
+    for(let i=0;i<4;i++){
+      const inner = r*(1.4+i*0.42), outer = r*(1.72+i*0.42);
+      drawMesh(annulusMesh(inner,outer,64), M4.trs([0,0,0],[1,1,1],{x:0.42,y:t*0.45,z:0}), cols[i], 0.3, 0.62);
+    }
+    beginGlow();
+    const rp=[];
+    for(let i=0;i<72;i++){ const a=i/72*Math.PI*2; rp.push(Math.cos(a)*r*1.1, 0, Math.sin(a)*r*1.1, 0.65,0.85,1, 1.0); }
+    updatePoints(ring, rp); drawPoints(ring,1);
+    if(star){
+      star.a += dt*(1.4+mass*0.7); star.r -= dt*0.6;
+      if(star.r <= r*1.08){ star = null; }
+      else {
+        updatePoints(glow, [[Math.cos(star.a)*star.r, 0.04, Math.sin(star.a)*star.r, 1,0.92,0.6, 1.8]]);
+        drawPoints(glow,1);
+      }
+    }
+    endGlow();
+  }
+  function card(){
+    const extra = '<div class="state">'+cur.ui.mass+': '+mass.toFixed(1)+' · r = '+R().toFixed(2)+'</div>';
+    cardEl.innerHTML = sceneCard('blackhole', extra);
+  }
+  function controls(){
+    controlsEl.innerHTML = '';
+    rangeRow(cur.ui.mass, 0.4, 3, mass, 0.1, (v)=>{ mass = v; card(); });
+    btn(cur.ui.fall, ()=>{ star = {a:0, r:R()*5.5}; });
+    btn(cur.ui.spin, (b)=>{ autoSpin = !autoSpin; b.classList.toggle('on', autoSpin); }).classList.add('on');
+    card();
+  }
+  let autoSpin = true;
+  function tap(){}
+  return {init, frame, controls, tap, update(dt){ if(autoSpin) CAM.yaw += dt*0.12; }, cam:{yaw:0.6,pitch:0.55,dist:7.5,target:[0,0,0]} };
+})();
+
+/* ===== ٥) الانفجار العظيم ===== */
+const bigbangScene = (function(){
+  let t = 0.12, playing = true, pts = null, seeds = [], core = null, buf = null;
+  function init(){
+    if(seeds.length) return;
+    for(let i=0;i<240;i++){
+      const u=Math.random()*2-1, th=Math.random()*Math.PI*2, rad=Math.sqrt(1-u*u);
+      seeds.push([Math.cos(th)*rad, u, Math.sin(th)*rad, 0.35+Math.random()*0.65]);
+    }
+    pts = makePoints(new Array(7*240).fill(0));
+    core = makePoints([[0,0,0, 1,0.95,0.8, 2.4]]);
+  }
+  function frame(dt){
+    if(playing){ t += dt*0.11; if(t > 1.1) t = 0.06; }
+    const k = 0.25 + t*9.5;
+    const arr = [];
+    const heat = Math.max(0, 1 - t*1.6);
+    for(const s of seeds){
+      const r = k*s[3];
+      arr.push(s[0]*r, s[1]*r*0.75, s[2]*r,
+        0.55+0.45*heat, 0.62+0.35*heat, 1.0, (1.6 - t*0.7));
+    }
+    beginGlow();
+    updatePoints(pts, arr); drawPoints(pts, 1);
+    if(t < 0.35){ updatePoints(core, [[0,0,0, 1,0.9,0.7, 3.2*(1-t*2.6)]]); drawPoints(core,1); }
+    endGlow();
+  }
+  function card(){
+    const extra = '<div class="state">'+cur.ui.time+': '+(t*12.6).toFixed(1)+' × 10⁹</div>';
+    cardEl.innerHTML = sceneCard('bigbang', extra);
+  }
+  function controls(){
+    controlsEl.innerHTML = '';
+    btn(playing ? cur.ui.pause : cur.ui.play, (b)=>{ playing = !playing; b.textContent = playing ? cur.ui.pause : cur.ui.play; });
+    rangeRow(cur.ui.time, 0.02, 1.1, t, 0.01, (v)=>{ t = v; card(); });
+    btn(cur.ui.reset, ()=>{ t = 0.06; card(); });
+    card();
+  }
+  function tap(){}
+  return {init, frame, controls, tap, update(dt){ if(!playing) CAM.yaw += dt*0.1; }, cam:{yaw:0.5,pitch:0.45,dist:13,target:[0,0,0]} };
+})();
+
+/* ===== ٦) الحمض النووي ===== */
+const dnaScene = (function(){
+  let t = 0, unzip = 0, unzipTarget = 0, spinOn = true;
+  const N = 30, H = 3.4, R = 0.55;
+  const C1 = [0.45,0.85,1], C2 = [1,0.6,0.75], CR = [0.65,0.75,0.9];
+  function init(){ t = 0; unzip = 0; unzipTarget = 0; }
+  function segBetween(a,b){
+    const dx=b[0]-a[0], dy=b[1]-a[1], dz=b[2]-a[2];
+    const len=Math.hypot(dx,dy,dz)||1;
+    const ux=dx/len, uy=dy/len, uz=dz/len;
+    let rx=1, ry=0, rz=0;
+    if(Math.abs(ux) > 0.9){ rx=0; ry=0; rz=1; }
+    let tx=ry*uz-rz*uy, ty=rz*ux-rx*uz, tz=rx*uy-ry*ux;
+    const tl=Math.hypot(tx,ty,tz)||1; tx/=tl; ty/=tl; tz/=tl;
+    const sx=uy*tz-uz*ty, sy=uz*tx-ux*tz, sz=ux*ty-uy*tx;
+    return [tx,ty,tz,0, ux*len,uy*len,uz*len,0, sx,sy,sz,0, a[0],a[1],a[2],1];
+  }
+  function frame(dt){
+    t += dt; unzip += (unzipTarget - unzip)*Math.min(1, dt*3);
+    gl.useProgram(PM.p);
+    const base = spinOn ? t*0.9 : 0;
+    for(let i=0;i<=N;i++){
+      const y = -H/2 + H*i/N;
+      const a = i*0.52 + base;
+      const sep = unzip*1.0;
+      const x1 = Math.cos(a)*R + sep, z1 = Math.sin(a)*R;
+      const x2 = Math.cos(a+Math.PI)*R - sep, z2 = Math.sin(a+Math.PI)*R;
+      drawMesh(sphereMesh(8,6), M4.trs([x1,y,z1],[0.07,0.07,0.07],{x:0,y:0,z:0}), C1, 0.35);
+      drawMesh(sphereMesh(8,6), M4.trs([x2,y,z2],[0.07,0.07,0.07],{x:0,y:0,z:0}), C2, 0.35);
+      if(i % 2 === 0 && unzip < 0.85){
+        drawSeg(segBetween([x1,y,z1],[x2,y,z2]), CR, 0.55*(1-unzip));
+      }
+    }
+  }
+  function card(){ cardEl.innerHTML = sceneCard('dna'); }
+  function controls(){
+    controlsEl.innerHTML = '';
+    btn(unzipTarget ? cur.ui.zip : cur.ui.unzip, (b)=>{ unzipTarget = unzipTarget ? 0 : 1; b.textContent = unzipTarget ? cur.ui.zip : cur.ui.unzip; });
+    const sb = btn(cur.ui.spin, (b)=>{ spinOn = !spinOn; b.classList.toggle('on', spinOn); });
+    sb.classList.add('on');
+    card();
+  }
+  function tap(){}
+  return {init, frame, controls, tap, update(){}, cam:{yaw:0.4,pitch:0.15,dist:7.6,target:[0,0,0]} };
+})();
+
+/* ===== ٧) الأكوان الموازية (فكرة مقترحة) ===== */
+const parallelScene = (function(){
+  let t = 0, bubbles = [], next = 0;
+  const COLS = [[0.45,0.85,1],[0.7,0.6,1],[0.5,1,0.8],[1,0.75,0.5],[1,0.55,0.7]];
+  function init(){
+    bubbles = [];
+    for(let i=0;i<4;i++) add(true);
+    t = 0;
+  }
+  function add(instant){
+    if(bubbles.length >= 7) return;
+    const i = bubbles.length;
+    const ang = -0.9 + i*0.45;
+    bubbles.push({p:[Math.cos(ang)*1.9, 0.9 + i*0.42, Math.sin(ang)*1.9], r:0.42 + Math.random()*0.22, g:instant?1:0, c:COLS[i%COLS.length], ph:Math.random()*6});
+  }
+  function frame(dt){
+    t += dt;
+    gl.useProgram(PM.p);
+    drawSeg(M4.trs([0,-1.6,0],[1,2.6,1],{x:0,y:0,z:0}), [0.5,0.6,0.8], 0.5);
+    for(const b of bubbles){
+      b.g += (1 - b.g)*Math.min(1, dt*3);
+      const s = b.r*b.g*(1 + 0.03*Math.sin(t*2+b.ph));
+      drawMesh(sphereMesh(18,12), M4.trs(b.p,[s,s,s],{x:0,y:t*0.2+b.ph,z:0}), b.c, 0.18, 0.55);
+      drawSeg(segBetweenY([0,-1.6,0], b.p), b.c, 0.25);
+    }
+    beginGlow();
+    const pts = [];
+    for(const b of bubbles) pts.push(b.p[0], b.p[1], b.p[2], b.c[0], b.c[1], b.c[2], b.r*1.6);
+    const pb = makePoints(pts.length? pts : [0,0,0,0,0,0,0]);
+    drawPoints(pb, 1); gl.deleteBuffer(pb.vbo);
+    endGlow();
+  }
+  function segBetweenY(a,b){
+    const dx=b[0]-a[0], dy=b[1]-a[1], dz=b[2]-a[2];
+    const len=Math.hypot(dx,dy,dz)||1;
+    return [1,0,0,0, 0,dy/len,0,0, 0,0,1,0, a[0],a[1],a[2],1];
+  }
+  function card(){ cardEl.innerHTML = sceneCard('parallel'); }
+  function controls(){
+    controlsEl.innerHTML = '';
+    btn(cur.ui.branch, ()=>{ if(bubbles.length < 7) add(false); else { bubbles = []; add(true); } });
+    btn(cur.ui.spin, (b)=>{ spinOn = !spinOn; b.classList.toggle('on', spinOn); }).classList.add('on');
+    card();
+  }
+  let spinOn = true;
+  function tap(){}
+  return {init, frame, controls, tap, update(dt){ if(spinOn) CAM.yaw += dt*0.12; }, cam:{yaw:0.7,pitch:0.35,dist:8,target:[0,0.6,0]} };
+})();
+
+/* ===== ٨) الأبعاد الإضافية (فكرة مقترحة) ===== */
+const dimsScene = (function(){
+  const V = [];
+  for(let i=0;i<16;i++) V.push([(i&1)?1:-1, (i&2)?1:-1, (i&4)?1:-1, (i&8)?1:-1]);
+  const E = [];
+  for(let i=0;i<16;i++) for(let b=0;b<4;b++){ const j = i^(1<<b); if(j > i) E.push([i,j]); }
+  let ang = 0.2, auto = true, buf = null, glow = null, t = 0;
+  function init(){ ang = 0.2; }
+  function proj(v){
+    const c = Math.cos(ang), sn = Math.sin(ang);
+    const x = v[0]*c - v[3]*sn;
+    const w = v[0]*sn + v[3]*c;
+    const k = 2.6/(2.6 - w*0.8);
+    return [x*k, v[1]*k, v[2]*k];
+  }
+  function frame(dt){
+    t += dt;
+    if(auto) ang += dt*0.45;
+    const arr = [];
+    for(const e of E){
+      const a = proj(V[e[0]]), b = proj(V[e[1]]);
+      arr.push(a[0],a[1],a[2], b[0],b[1],b[2]);
+    }
+    if(!buf) buf = polyBuf(arr);
+    else { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.DYNAMIC_DRAW); }
+    drawPoly(buf, arr.length/3, [0.55,0.9,1], 0.9, gl.LINES);
+    if(!glow) glow = makePoints(new Array(7*16).fill(0));
+    const pts = [];
+    for(const v of V){ const p = proj(v); pts.push(p[0],p[1],p[2], 0.7,0.95,1, 0.5); }
+    beginGlow(); updatePoints(glow, pts); drawPoints(glow,1); endGlow();
+  }
+  function card(){ cardEl.innerHTML = sceneCard('dims'); }
+  function controls(){
+    controlsEl.innerHTML = '';
+    rangeRow(cur.ui.dim4, 0, 6.28, ang, 0.01, (v)=>{ ang = v; auto = false; });
+    btn(cur.ui.spin, (b)=>{ auto = !auto; b.classList.toggle('on', auto); }).classList.add('on');
+    card();
+  }
+  function tap(){}
+  return {init, frame, controls, tap, update(){}, cam:{yaw:0.5,pitch:0.3,dist:7,target:[0,0,0]} };
 })();
 
 /* ===== التشغيل ===== */
-const SCENES = {atom: atomScene, solar: solarScene, quantum: quantumScene};
+const ORDER = [['atom',atomScene],['solar',solarScene],['quantum',quantumScene],['blackhole',blackholeScene],['bigbang',bigbangScene],['dna',dnaScene],['parallel',parallelScene],['dims',dimsScene]];
+const SCENES = {}; ORDER.forEach(o=>{ SCENES[o[0]] = o[1]; });
 let SCN = null, curName = 'atom';
+function buildTabs(){
+  tabsEl.innerHTML = ORDER.map(o=>'<button class="tab'+(o[0]===curName?' on':'')+'" data-scene="'+o[0]+'">'+cur.tab[o[0]]+'</button>').join('');
+  const on = tabsEl.querySelector('.tab.on'); if(on && on.scrollIntoView) on.scrollIntoView({block:'nearest', inline:'center'});
+}
+function buildLangs(){
+  const el = document.getElementById('langs');
+  el.innerHTML = Object.keys(I18N).map(k=>'<button data-lang="'+k+'" class="'+(k===LANG?'on':'')+'">'+I18N[k].name+'</button>').join('');
+}
+document.getElementById('langs').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return; setLang(b.dataset.lang);
+});
+function setLang(code){
+  if(!I18N[code]) return;
+  LANG = code; cur = I18N[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = cur.dir;
+  document.getElementById('hTitle').innerHTML = cur.ui.title;
+  document.getElementById('hSub').textContent = cur.ui.sub;
+  document.getElementById('hint').textContent = cur.ui.hint;
+  document.getElementById('footFree').textContent = cur.ui.free;
+  buildLangs(); buildTabs();
+  if(SCN) SCN.controls();
+  setLabels([]);
+}
 function setScene(name){
   if(!SCENES[name]) return;
   curName = name; SCN = SCENES[name];
   CAM.yaw = SCN.cam.yaw; CAM.pitch = SCN.cam.pitch; CAM.dist = SCN.cam.dist; CAM.target = SCN.cam.target.slice();
   setBadge('');
   setLabels([]);
-  [...tabsEl.children].forEach(b=>b.classList.toggle('on', b.dataset.scene === name));
+  buildTabs();
   if(SCN.init) SCN.init();
   SCN.controls();
 }
@@ -1168,8 +1867,16 @@ function loop(now){
   beginFrame();
   SCN.frame(dt);
 }
+
+I18N.ar.st=(e,p)=> e===p ? ('ذرة متعادلة: '+e+' إلكترون = '+p+' بروتون، الشحنة صفر.') : (e<p ? ('أيون موجب: فقدت '+(p-e)+' إلكترون، الشحنة +'+(p-e)+'.') : ('أيون سالب: كسبت '+(e-p)+' إلكترون، الشحنة −'+(e-p)+'.'));
+I18N.en.st=(e,p)=> e===p ? ('Neutral atom: '+e+' electrons = '+p+' protons, net charge zero.') : (e<p ? ('Positive ion: lost '+(p-e)+' electron(s), charge +'+(p-e)+'.') : ('Negative ion: gained '+(e-p)+' electron(s), charge −'+(e-p)+'.'));
+I18N.ru.st=(e,p)=> e===p ? ('Нейтральный атом: '+e+' электронов = '+p+' протонов, заряд ноль.') : (e<p ? ('Положительный ион: потеряно '+(p-e)+' электрон(ов), заряд +'+(p-e)+'.') : ('Отрицательный ион: приобретено '+(e-p)+' электрон(ов), заряд −'+(e-p)+'.'));
+I18N.zh.st=(e,p)=> e===p ? ('中性原子：'+e+' 个电子 = '+p+' 个质子，净电荷为零。') : (e<p ? ('正离子：失去 '+(p-e)+' 个电子，电荷 +'+(p-e)+'。') : ('负离子：得到 '+(e-p)+' 个电子，电荷 −'+(e-p)+'。'));
+I18N.fr.st=(e,p)=> e===p ? ('Atome neutre : '+e+' électrons = '+p+' protons, charge nulle.') : (e<p ? ('Ion positif : '+(p-e)+' électron(s) perdu(s), charge +'+(p-e)+'.') : ('Ion négatif : '+(e-p)+' électron(s) gagné(s), charge −'+(e-p)+'.'));
+I18N.es.st=(e,p)=> e===p ? ('Átomo neutro: '+e+' electrones = '+p+' protones, carga cero.') : (e<p ? ('Ion positivo: perdió '+(p-e)+' electrón(es), carga +'+(p-e)+'.') : ('Ion negativo: ganó '+(e-p)+' electrón(es), carga −'+(e-p)+'.'));
 try{
   resize();
+  buildLangs();
   setScene('atom');
   requestAnimationFrame(loop);
 }catch(err){
