@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<title>مجسمات علمية ٣دي — الذرة والمجموعة الشمسية وعالم الكم</title>
+<meta name="description" content="مجسمات علمية ثلاثية الأبعاد بالعربي: الذرة ومكوناتها والأيون، المجموعة الشمسية والكواكب، وعالم الكم — لفّ المجسم بإيدك واقرأ الشرح.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='9' fill='%23ff7a59'/%3E%3Cellipse cx='32' cy='32' rx='27' ry='12' fill='none' stroke='%235ee0c8' stroke-width='4' transform='rotate(30 32 32)'/%3E%3Ccircle cx='54' cy='19' r='4' fill='%235ee0c8'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#080b12; --bg2:#0d1424; --line:rgba(255,255,255,.09); --txt:#eaf0fa; --dim:#9fb0c9;
+  --teal:#5ee0c8; --violet:#9d8cff; --orange:#ff9a5a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 620px at 80% -10%, #16233d 0%, rgba(8,11,18,0) 60%),
+    radial-gradient(900px 520px at 10% 10%, #1a1533 0%, rgba(8,11,18,0) 55%),
+    var(--bg);
+  color:var(--txt);
+  font-family:"Noto Kufi Arabic","Noto Naskh Arabic","Segoe UI",Tahoma,"Arial",sans-serif;
+  font-size:16px; line-height:1.85;
+  min-height:100vh; -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:860px;margin:0 auto;padding:18px 14px 34px}
+header{padding:6px 2px 14px}
+h1{margin:0;font-size:clamp(22px,6.2vw,30px);letter-spacing:-.2px;line-height:1.35}
+h1 b{color:var(--teal);font-weight:800}
+header p{margin:6px 0 0;color:var(--dim);font-size:14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;border:1px solid var(--line);background:rgba(255,255,255,.03);
+  color:var(--dim);padding:9px 15px;border-radius:999px;font:inherit;font-size:14px;
+  cursor:pointer;transition:.18s;white-space:nowrap
+}
+.tab.on{background:linear-gradient(180deg,rgba(94,224,200,.22),rgba(94,224,200,.08));border-color:rgba(94,224,200,.55);color:#dffaf4;font-weight:700}
+.stage{
+  position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(180deg,#070b14,#0b1322);
+  height:clamp(310px,56vh,500px);
+  box-shadow:0 18px 50px -30px #000 inset
+}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.hint{
+  position:absolute;inset-inline-start:50%;transform:translateX(50%);bottom:10px;
+  font-size:12px;color:#8fa2bb;background:rgba(8,12,20,.6);border:1px solid var(--line);
+  padding:5px 12px;border-radius:999px;pointer-events:none;transition:opacity .4s
+}
+.badge{
+  position:absolute;top:10px;inset-inline-end:10px;font-size:13px;font-weight:700;
+  background:rgba(8,12,20,.7);border:1px solid var(--line);padding:5px 12px;border-radius:999px;
+  color:#cfe6ff;pointer-events:none;max-width:70%;text-align:center
+}
+.badge:empty{display:none}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.labels span{
+  position:absolute;left:0;top:0;font-size:11.5px;color:#d7e8ff;background:rgba(6,10,18,.62);
+  border:1px solid rgba(255,255,255,.14);padding:1px 7px;border-radius:9px;white-space:nowrap;
+  transition:opacity .2s
+}
+.nogl{padding:24px;text-align:center;color:var(--dim);font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+.controls button,.controls label{
+  border:1px solid var(--line);background:rgba(255,255,255,.045);color:var(--txt);
+  padding:8px 14px;border-radius:12px;font:inherit;font-size:14px;cursor:pointer;transition:.15s
+}
+.controls button:hover{background:rgba(255,255,255,.09)}
+.controls button.on{background:linear-gradient(180deg,rgba(157,140,255,.28),rgba(157,140,255,.1));border-color:rgba(157,140,255,.6)}
+.controls .wide{width:100%;display:flex;align-items:center;gap:10px}
+.controls input[type=range]{flex:1;accent-color:#5ee0c8;height:26px}
+.controls .rnglbl{font-size:13px;color:var(--dim);min-width:74px}
+.card{
+  background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:18px;
+  padding:16px 16px 8px;margin-bottom:12px
+}
+.card h2{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:8px}
+.card h2 .dot{width:10px;height:10px;border-radius:50%;background:var(--teal);flex:0 0 auto}
+.card p{margin:0 0 10px;color:#d6e2f2;font-size:15px}
+.card ul{margin:0 0 10px;padding-inline-start:20px}
+.card li{margin:4px 0;font-size:15px}
+.card li b{color:#fff}
+.card .state{
+  display:block;margin:10px 0 12px;padding:10px 12px;border-radius:12px;
+  background:rgba(94,224,200,.09);border:1px solid rgba(94,224,200,.28);font-size:14.5px;color:#d9fff7
+}
+.card .state.warn{background:rgba(255,154,90,.1);border-color:rgba(255,154,90,.32);color:#ffe6d3}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:6px 0 10px}
+.kv div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13.5px}
+.kv span{color:var(--dim);display:block;font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+.two>div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.two h3{margin:0 0 4px;font-size:14.5px;color:var(--teal)}
+.two p{margin:0;font-size:13.5px;color:#cfdcf0}
+footer{text-align:center;color:#7f8fa6;font-size:13px;padding:10px 0 0}
+footer .sig{color:#b9c8dd}
+@media (min-width:700px){
+  .stage{max-width:660px;margin:0 auto}
+  .controls{max-width:660px;margin:12px auto 14px;justify-content:center}
+  .card{max-width:720px;margin-inline:auto}
+}
+@media (max-width:400px){
+  .wrap{padding:14px 10px 28px}
+  .card{padding:14px 13px 6px}
+  .card p,.card li{font-size:14.5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>مجسمات علمية <b>٣دي</b></h1>
+    <p>لفّ المجسم بإيدك، دوس على اللي عايز تعرفه، واقرأ الشرح تحته.</p>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-scene="atom">الذرة</button>
+    <button class="tab" data-scene="solar">المجموعة الشمسية</button>
+    <button class="tab" data-scene="quantum">عالم الكم</button>
+  </nav>
+
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="badge" id="badge"></div>
+    <div class="labels" id="labels"></div>
+    <div class="hint" id="hint">اسحب لتدوير المجسم</div>
+  </div>
+
+  <div class="controls" id="controls"></div>
+  <section id="card"></section>
+
+  <footer>مجاني للطلاب والمدرسين · <span class="sig">© جمال أيمن</span></footer>
+</div>
+<script>
+"use strict";
+/* ===== أدوات رياضية صغيرة (بدون أي مكتبات) ===== */
+const M4 = {
+  id(){ return [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]; },
+  mul(a,b){
+    const o = new Array(16);
+    for(let i=0;i<4;i++) for(let j=0;j<4;j++){
+      o[i*4+j] = a[i*4]*b[j] + a[i*4+1]*b[4+j] + a[i*4+2]*b[8+j] + a[i*4+3]*b[12+j];
+    }
+    return o;
+  },
+  persp(fovy, aspect, near, far){
+    const f = 1/Math.tan(fovy/2), nf = 1/(near-far);
+    return [f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0];
+  },
+  lookAt(eye, ctr, up){
+    let zx=eye[0]-ctr[0], zy=eye[1]-ctr[1], zz=eye[2]-ctr[2];
+    let l=Math.hypot(zx,zy,zz)||1; zx/=l; zy/=l; zz/=l;
+    let xx=up[1]*zz-up[2]*zy, xy=up[2]*zx-up[0]*zz, xz=up[0]*zy-up[1]*zx;
+    l=Math.hypot(xx,xy,xz)||1; xx/=l; xy/=l; xz/=l;
+    const yx=zy*xz-zz*xy, yy=zz*xx-zx*xz, yz=zx*xy-zy*xx;
+    return [xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0,
+      -(xx*eye[0]+xy*eye[1]+xz*eye[2]), -(yx*eye[0]+yy*eye[1]+yz*eye[2]), -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1];
+  },
+  trs(p, s, rot){
+    // rot: {x,y,z} زوايا دوران بالراديان
+    const rx=rot.x||0, ry=rot.y||0, rz=rot.z||0;
+    const cx=Math.cos(rx), sx=Math.sin(rx), cy=Math.cos(ry), sy=Math.sin(ry), cz=Math.cos(rz), sz=Math.sin(rz);
+    // R = Rz * Ry * Rx
+    const m00=cz*cy, m01=cz*sy*sx-sz*cx, m02=cz*sy*cx+sz*sx;
+    const m10=sz*cy, m11=sz*sy*sx+cz*cx, m12=sz*sy*cx-cz*sx;
+    const m20=-sy,   m21=cy*sx,          m22=cy*cx;
+    return [m00*s[0],m10*s[0],m20*s[0],0, m01*s[1],m11*s[1],m21*s[1],0, m02*s[2],m12*s[2],m22*s[2],0,
+      p[0],p[1],p[2],1];
+  },
+  nmat(m){
+    // مصفوفة 3x3 للمتجهات العمودية (مقياس موحّد أو غير موحّد بشكل بسيط)
+    const a=[m[0],m[1],m[2]], b=[m[4],m[5],m[6]], c=[m[8],m[9],m[10]];
+    const n = (v)=>{ const l=Math.hypot(v[0],v[1],v[2])||1; return [v[0]/l,v[1]/l,v[2]/l]; };
+    const A=n(a), B=n(b), C=n(c);
+    return new Float32Array([A[0],A[1],A[2], B[0],B[1],B[2], C[0],C[1],C[2]]);
+  }
+};
+
+/* ===== سياق WebGL ===== */
+const cv = document.getElementById('cv');
+const stage = document.getElementById('stage');
+let gl = cv.getContext('webgl', {alpha:false, antialias:true, depth:true, powerPreference:'low-power', preserveDrawingBuffer:false})
+      || cv.getContext('experimental-webgl');
+if(!gl){
+  stage.innerHTML = '<div class="nogl">متصفحك مش بيشغّل WebGL. جرّب تحديث المتصفح أو افتح الصفحة من Chrome.</div>';
+}
+let DPR = 1;
+function capDPR(){
+  const d = window.devicePixelRatio || 1;
+  const small = Math.min(window.innerWidth, window.innerHeight) < 520;
+  return Math.min(d, small ? 1.3 : 1.6) * quality;
+}
+function resize(){
+  if(!gl) return;
+  const r = stage.getBoundingClientRect();
+  DPR = capDPR();
+  const w = Math.max(1, Math.round(r.width * DPR));
+  const h = Math.max(1, Math.round(r.height * DPR));
+  if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  gl.viewport(0,0,w,h);
+}
+
+/* ===== الشيدرز ===== */
+function sh(type, src){
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) + '\n' + src);
+  return s;
+}
+function prog(vs, fs){
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const o = {p, u:{}, a:{}};
+  const nu = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for(let i=0;i<nu;i++){ const n = gl.getActiveUniform(p,i).name.replace('[0]',''); o.u[n] = gl.getUniformLocation(p,n); }
+  const na = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES);
+  for(let i=0;i<na;i++){ const n = gl.getActiveAttrib(p,i).name; o.a[n] = gl.getAttribLocation(p,n); }
+  return o;
+}
+const VS_MESH = `
+attribute vec3 aPos; attribute vec3 aNorm;
+uniform mat4 uProj, uView, uModel; uniform mat3 uN;
+varying vec3 vN; varying vec3 vW;
+void main(){
+  vec4 w = uModel * vec4(aPos,1.0);
+  vW = w.xyz; vN = normalize(uN * aNorm);
+  gl_Position = uProj * uView * w;
+}`;
+const FS_MESH = `
+precision mediump float;
+uniform vec3 uColor, uCam; uniform float uEmis, uAlpha, uFres;
+varying vec3 vN; varying vec3 vW;
+void main(){
+  vec3 N = normalize(vN);
+  vec3 V = normalize(uCam - vW);
+  float d1 = max(dot(N, normalize(vec3(0.55,0.85,0.6))), 0.0);
+  float d2 = max(dot(N, normalize(vec3(-0.7,-0.2,-0.6))), 0.0);
+  float rim = pow(1.0 - max(dot(N,V),0.0), 2.4);
+  vec3 c = uColor * (0.20 + 0.80*d1 + 0.22*d2) + uColor*rim*(0.35+uFres) + uColor*uEmis;
+  gl_FragColor = vec4(c, uAlpha);
+}`;
+const VS_PT = `
+attribute vec3 aPos; attribute vec3 aCol; attribute float aSize;
+uniform mat4 uProj, uView; uniform float uScale;
+varying vec3 vC;
+void main(){
+  vec4 mv = uView * vec4(aPos,1.0);
+  gl_Position = uProj * mv;
+  gl_PointSize = max(1.0, aSize * uScale / max(0.05, -mv.z));
+  vC = aCol;
+}`;
+const FS_PT = `
+precision mediump float;
+varying vec3 vC;
+void main(){
+  float d = length(gl_PointCoord - vec2(0.5));
+  float a = smoothstep(0.5, 0.06, d);
+  if(a <= 0.002) discard;
+  gl_FragColor = vec4(vC * a, a);
+}`;
+const VS_LN = `
+attribute vec3 aPos;
+uniform mat4 uProj, uView, uModel; uniform vec3 uColor; uniform float uAlpha;
+varying vec3 vC; varying float vA;
+void main(){ vC = uColor; vA = uAlpha; gl_Position = uProj * uView * uModel * vec4(aPos,1.0); }`;
+const FS_LN = `
+precision mediump float;
+varying vec3 vC; varying float vA;
+void main(){ gl_FragColor = vec4(vC, vA); }`;
+
+let PM, PP, PL;
+if(gl){
+  PM = prog(VS_MESH, FS_MESH);
+  PP = prog(VS_PT, FS_PT);
+  PL = prog(VS_LN, FS_LN);
+}
+
+/* ===== إنشاء المجسمات ===== */
+const meshCache = {};
+function makeMesh(arr, idx){
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+  const ibo = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  return {vbo, ibo, count: idx.length};
+}
+function sphereMesh(seg, ring){
+  const key = 's'+seg+'_'+ring;
+  if(meshCache[key]) return meshCache[key];
+  const v = [], idx = [];
+  for(let y=0;y<=ring;y++){
+    const phi = y/ring*Math.PI, sp = Math.sin(phi), cp = Math.cos(phi);
+    for(let x=0;x<=seg;x++){
+      const th = x/seg*Math.PI*2;
+      const nx = sp*Math.cos(th), ny = cp, nz = sp*Math.sin(th);
+      v.push(nx,ny,nz, nx,ny,nz);
+    }
+  }
+  for(let y=0;y<ring;y++) for(let x=0;x<seg;x++){
+    const a = y*(seg+1)+x, b = a+seg+1;
+    idx.push(a,b,a+1, b,b+1,a+1);
+  }
+  return meshCache[key] = makeMesh(v, idx);
+}
+function boxMesh(){
+  if(meshCache.box) return meshCache.box;
+  const f = [
+    [[0,0,1],[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]],
+    [[0,0,-1],[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]]],
+    [[1,0,0],[[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]]],
+    [[-1,0,0],[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]]],
+    [[0,1,0],[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]]],
+    [[0,-1,0],[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]]]
+  ];
+  const v = [], idx = [];
+  f.forEach((fc,i)=>{
+    const n = fc[0], q = fc[1];
+    q.forEach(p=>v.push(p[0],p[1],p[2], n[0],n[1],n[2]));
+    const b = i*4; idx.push(b,b+1,b+2, b,b+2,b+3);
+  });
+  return meshCache.box = makeMesh(v, idx);
+}
+function annulusMesh(inner, outer, seg){
+  const key = 'a'+inner+'_'+outer+'_'+seg;
+  if(meshCache[key]) return meshCache[key];
+  const v = [], idx = [];
+  for(let i=0;i<=seg;i++){
+    const t = i/seg*Math.PI*2, c = Math.cos(t), s = Math.sin(t);
+    v.push(c*inner,0,s*inner, 0,1,0);
+    v.push(c*outer,0,s*outer, 0,1,0);
+  }
+  for(let i=0;i<seg;i++){
+    const a = i*2; idx.push(a,a+1,a+2, a+1,a+3,a+2);
+  }
+  return meshCache[key] = makeMesh(v, idx);
+}
+function circleLine(seg){
+  const key = 'l'+seg;
+  if(meshCache[key]) return meshCache[key];
+  const v = [];
+  for(let i=0;i<=seg;i++){ const t = i/seg*Math.PI*2; v.push(Math.cos(t), 0, Math.sin(t)); }
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+  return meshCache[key] = {buf, count: seg+1};
+}
+
+/* ===== رسم ===== */
+let CAM = {yaw:0.7, pitch:0.32, dist:6, target:[0,0,0], fov:48};
+const view = new Array(16), proj = new Array(16);
+let viewScale = 1;
+function camEye(){
+  const d = CAM.dist * viewScale;
+  const cp = Math.cos(CAM.pitch), sp = Math.sin(CAM.pitch);
+  return [CAM.target[0] + d*cp*Math.sin(CAM.yaw),
+          CAM.target[1] + d*sp,
+          CAM.target[2] + d*cp*Math.cos(CAM.yaw)];
+}
+function drawMesh(mesh, model, color, emis, alpha){
+  gl.useProgram(PM.p);
+  gl.uniformMatrix4fv(PM.u.uModel, false, model);
+  gl.uniformMatrix3fv(PM.u.uN, false, M4.nmat(model));
+  gl.uniform3f(PM.u.uColor, color[0], color[1], color[2]);
+  gl.uniform1f(PM.u.uEmis, emis === undefined ? 0 : emis);
+  gl.uniform1f(PM.u.uAlpha, alpha === undefined ? 1 : alpha);
+  gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo);
+  gl.enableVertexAttribArray(PM.a.aPos); gl.vertexAttribPointer(PM.a.aPos, 3, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(PM.a.aNorm); gl.vertexAttribPointer(PM.a.aNorm, 3, gl.FLOAT, false, 24, 12);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.ibo);
+  gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+}
+function drawLine(circle, model, color, alpha){
+  gl.useProgram(PL.p);
+  gl.uniformMatrix4fv(PL.u.uModel, false, model);
+  gl.uniform3f(PL.u.uColor, color[0], color[1], color[2]);
+  gl.uniform1f(PL.u.uAlpha, alpha);
+  gl.bindBuffer(gl.ARRAY_BUFFER, circle.buf);
+  gl.enableVertexAttribArray(PL.a.aPos); gl.vertexAttribPointer(PL.a.aPos, 3, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(gl.LINE_LOOP, 0, circle.count-1);
+}
+function makePoints(list){
+  // list: [x,y,z,r,g,b,size]
+  const vbo = gl.createBuffer();
+  const arr = new Float32Array(list);
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, arr, gl.DYNAMIC_DRAW);
+  return {vbo, n: list.length/7, arr};
+}
+function updatePoints(pt, list){
+  pt.arr = new Float32Array(list); pt.n = list.length/7;
+  gl.bindBuffer(gl.ARRAY_BUFFER, pt.vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, pt.arr, gl.DYNAMIC_DRAW);
+}
+function drawPoints(pt, scale){
+  gl.useProgram(PP.p);
+  gl.uniformMatrix4fv(PP.u.uProj, false, proj);
+  gl.uniformMatrix4fv(PP.u.uView, false, view);
+  gl.uniform1f(PP.u.uScale, scale * DPR * (cv.height/700) * 26);
+  gl.bindBuffer(gl.ARRAY_BUFFER, pt.vbo);
+  gl.enableVertexAttribArray(PP.a.aPos); gl.vertexAttribPointer(PP.a.aPos, 3, gl.FLOAT, false, 28, 0);
+  gl.enableVertexAttribArray(PP.a.aCol); gl.vertexAttribPointer(PP.a.aCol, 3, gl.FLOAT, false, 28, 12);
+  gl.enableVertexAttribArray(PP.a.aSize); gl.vertexAttribPointer(PP.a.aSize, 1, gl.FLOAT, false, 28, 24);
+  gl.drawArrays(gl.POINTS, 0, pt.n);
+}
+function beginFrame(){
+  gl.viewport(0,0,cv.width,cv.height);
+  gl.clearColor(0.027,0.043,0.078,1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+  gl.disable(gl.BLEND); gl.depthMask(true);
+  const asp = cv.width/cv.height;
+  viewScale = asp < 1 ? Math.pow(1/asp, 0.85) : 1;
+  const eye = camEye();
+  view.length = 0; view.push(...M4.lookAt(eye, CAM.target, [0,1,0]));
+  proj.length = 0; proj.push(...M4.persp(CAM.fov*Math.PI/180, cv.width/cv.height, 0.05, 300));
+  gl.useProgram(PM.p);
+  gl.uniformMatrix4fv(PM.u.uProj, false, proj);
+  gl.uniformMatrix4fv(PM.u.uView, false, view);
+  gl.uniform3f(PM.u.uCam, eye[0], eye[1], eye[2]);
+  gl.useProgram(PL.p);
+  gl.uniformMatrix4fv(PL.u.uProj, false, proj);
+  gl.uniformMatrix4fv(PL.u.uView, false, view);
+  gl.useProgram(PM.p);
+}
+function beginGlow(){
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.depthMask(false);
+}
+function endGlow(){
+  gl.disable(gl.BLEND); gl.depthMask(true);
+}
+function project(p){
+  // إسقاط نقطة 3D لإحداثيات الشاشة (CSS px) لأجل اللمس والأسماء
+  const v = view, pr = proj;
+  const vx = v[0]*p[0]+v[4]*p[1]+v[8]*p[2]+v[12];
+  const vy = v[1]*p[0]+v[5]*p[1]+v[9]*p[2]+v[13];
+  const vz = v[2]*p[0]+v[6]*p[1]+v[10]*p[2]+v[14];
+  const vw = v[3]*p[0]+v[7]*p[1]+v[11]*p[2]+v[15];
+  const cx = pr[0]*vx+pr[4]*vy+pr[8]*vz+pr[12]*vw;
+  const cy = pr[1]*vx+pr[5]*vy+pr[9]*vz+pr[13]*vw;
+  const cw = pr[3]*vx+pr[7]*vy+pr[11]*vz+pr[15]*vw;
+  if(cw <= 0.0001) return null;
+  const r = stage.getBoundingClientRect();
+  return {x:(cx/cw*0.5+0.5)*r.width, y:(1-(cy/cw*0.5+0.5))*r.height, w:cw};
+}
+
+
+/* ===== تحكّم الكاميرا (لمس + ماوس) ===== */
+const pointers = new Map();
+let pinchStart = 0, pinchDist = 0, moved = 0, downAt = 0, downPos = {x:0,y:0};
+let autoRotate = true;
+function stageXY(e){
+  const r = stage.getBoundingClientRect();
+  return {x:e.clientX - r.left, y:e.clientY - r.top};
+}
+cv.addEventListener('pointerdown', e=>{
+  cv.setPointerCapture(e.pointerId);
+  const p = stageXY(e); pointers.set(e.pointerId, p);
+  if(pointers.size === 1){ moved = 0; downAt = performance.now(); downPos = p; }
+  if(pointers.size === 2){ const a=[...pointers.values()]; pinchStart = Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y); pinchDist = CAM.dist; }
+});
+cv.addEventListener('pointermove', e=>{
+  const p = stageXY(e), prev = pointers.get(e.pointerId);
+  if(!prev) return;
+  pointers.set(e.pointerId, p);
+  if(pointers.size === 1){
+    const dx = p.x - prev.x, dy = p.y - prev.y;
+    moved += Math.abs(dx) + Math.abs(dy);
+    CAM.yaw -= dx * 0.008;
+    CAM.pitch = Math.max(-1.35, Math.min(1.35, CAM.pitch + dy * 0.006));
+    hideHint();
+  } else if(pointers.size === 2){
+    const a = [...pointers.values()];
+    const d = Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y);
+    if(pinchStart > 4) CAM.dist = Math.max(1.2, Math.min(40, pinchDist * pinchStart / Math.max(10, d)));
+    moved += 12;
+    hideHint();
+  }
+});
+function pointerEnd(e){
+  const p = pointers.get(e.pointerId);
+  pointers.delete(e.pointerId);
+  if(pointers.size === 0 && p && moved < 12 && performance.now() - downAt < 420 && SCN && SCN.tap){
+    SCN.tap(downPos.x, downPos.y);
+  }
+  if(pointers.size < 2) pinchStart = 0;
+}
+cv.addEventListener('pointerup', pointerEnd);
+cv.addEventListener('pointercancel', pointerEnd);
+cv.addEventListener('wheel', e=>{
+  e.preventDefault();
+  CAM.dist = Math.max(1.2, Math.min(40, CAM.dist * (1 + Math.sign(e.deltaY) * 0.08)));
+}, {passive:false});
+let hintHidden = false;
+function hideHint(){ if(!hintHidden){ hintHidden = true; const h = document.getElementById('hint'); if(h) h.style.opacity = '0'; } }
+
+/* ===== واجهة ===== */
+const tabsEl = document.getElementById('tabs');
+const controlsEl = document.getElementById('controls');
+const cardEl = document.getElementById('card');
+const badgeEl = document.getElementById('badge');
+function setBadge(t){ badgeEl.textContent = t || ''; }
+function btn(label, fn, cls){
+  const b = document.createElement('button');
+  b.textContent = label; if(cls) b.className = cls;
+  b.addEventListener('click', ()=>{ hideHint(); fn(b); });
+  controlsEl.appendChild(b); return b;
+}
+function rangeRow(label, min, max, val, step, onInput){
+  const wrap = document.createElement('div'); wrap.className = 'wide';
+  const l = document.createElement('span'); l.className = 'rnglbl'; l.textContent = label;
+  const r = document.createElement('input'); r.type = 'range';
+  r.min = min; r.max = max; r.step = step; r.value = val;
+  r.addEventListener('input', ()=>onInput(parseFloat(r.value)));
+  wrap.appendChild(r); wrap.appendChild(l); controlsEl.appendChild(wrap);
+  return r;
+}
+function xf(m, p){
+  return [m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],
+          m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],
+          m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]];
+}
+const labelsEl = document.getElementById('labels');
+function setLabels(list){
+  while(labelsEl.children.length < list.length){ labelsEl.appendChild(document.createElement('span')); }
+  for(let i=0;i<labelsEl.children.length;i++){
+    const el = labelsEl.children[i], it = list[i];
+    if(!it){ el.style.display = 'none'; continue; }
+    el.style.display = '';
+    el.textContent = it.text;
+    el.style.transform = 'translate(' + it.x.toFixed(1) + 'px,' + it.y.toFixed(1) + 'px) translate(-50%,-50%)';
+    el.style.opacity = it.on ? '1' : '.62';
+  }
+}
+function hex(c){ const n = parseInt(c.slice(1),16); return [(n>>16&255)/255, (n>>8&255)/255, (n&255)/255]; }
+
+/* ===== ١) الذرة ===== */
+const atomScene = (function(){
+  const PROTONS = 11, NEUTRONS = 12;
+  const SHELL_R = [1.55, 2.15, 2.75];
+  const SHELL_TILT = [{x:0.40,y:0.22},{x:-0.52,y:0.66},{x:0.92,y:-0.32}];
+  const C_P = hex('#ff7a59'), C_N = hex('#9db4cf'), C_E = hex('#63e6ff');
+  let nucleons = [], shellRot = [], t = 0, explode = 0, explodeTarget = 0;
+  let electrons = 11, glow = null, rotOn = true, nucleusGlow = null;
+
+  function shellCounts(e){
+    const out = [];
+    let left = e;
+    for(let i=0;i<3;i++){ const cap = [2,8,8][i]; const k = Math.min(cap, left); out.push(k); left -= k; }
+    return out;
+  }
+  function init(){
+    nucleons = [];
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    const mk = (n, r, color)=>{
+      for(let i=0;i<n;i++){
+        const y = 1 - (i/(n-1 || 1))*2, rad = Math.sqrt(Math.max(0,1-y*y)), th = golden*i;
+        nucleons.push({b:[Math.cos(th)*rad*r, y*r*0.9, Math.sin(th)*rad*r], c:color});
+      }
+    };
+    mk(12, 0.20, C_N); mk(11, 0.34, C_P);
+    shellRot = SHELL_TILT.map(r=>M4.trs([0,0,0],[1,1,1],r));
+    glow = makePoints(new Array(7*12).fill(0));
+    nucleusGlow = makePoints([[0,0,0, 1,0.55,0.35, 2.2]]);
+  }
+  function electronPos(i){
+    const counts = shellCounts(electrons);
+    let k = i, sh = 0;
+    while(sh < 3 && k >= counts[sh]){ k -= counts[sh]; sh++; }
+    if(sh > 2) return null;
+    const n = counts[sh] || 1;
+    const ang = t * (1.9 / Math.pow(SHELL_R[sh], 1.3)) + (k / n) * Math.PI * 2;
+    const r = SHELL_R[sh] * (1 + 0.06*explode);
+    return xf(shellRot[sh], [Math.cos(ang)*r, 0, Math.sin(ang)*r]);
+  }
+  function frame(dt){
+    t += dt;
+    explode += (explodeTarget - explode) * Math.min(1, dt*4);
+    const eye = camEye();
+    // مدارات
+    const counts = shellCounts(electrons);
+    for(let s=0;s<3;s++){
+      if(counts[s] === 0 && s > 0) continue;
+      const r = SHELL_R[s] * (1 + 0.06*explode);
+      const m = M4.trs([0,0,0],[r,r,r], SHELL_TILT[s]);
+      drawLine(circleLine(72), m, [0.55,0.78,1.0], s === 0 ? 0.55 : 0.38);
+    }
+    // النواة
+    gl.useProgram(PM.p);
+    const sc = 0.085;
+    for(const n of nucleons){
+      const f = 1 + explode * 2.4;
+      const p = [n.b[0]*f, n.b[1]*f, n.b[2]*f];
+      drawMesh(sphereMesh(10,7), M4.trs(p,[sc,sc,sc],{x:0,y:0,z:0}), n.c, 0.05);
+    }
+    // الإلكترونات
+    const pts = [];
+    for(let i=0;i<electrons;i++){
+      const p = electronPos(i);
+      if(!p) continue;
+      drawMesh(sphereMesh(10,7), M4.trs(p,[0.075,0.075,0.075],{x:0,y:0,z:0}), C_E, 0.95);
+      pts.push(p[0],p[1],p[2], 0.45,0.95,1.0, 1.35);
+    }
+    beginGlow();
+    if(pts.length) { updatePoints(glow, pts); drawPoints(glow, 1.0); }
+    const ng = [[0,0,0, 1.0,0.45,0.25, 2.6 + explode*1.2]];
+    updatePoints(nucleusGlow, ng);
+    drawPoints(nucleusGlow, 1.0);
+    endGlow();
+  }
+  function card(){
+    const c = shellCounts(electrons).filter(x=>x>0);
+    let state, cls = '';
+    if(electrons === PROTONS) state = 'الحالة دلوقتي: ذرة صوديوم متعادلة — ' + electrons + ' إلكترون مقابل ' + PROTONS + ' بروتون، فالشحنة الكلية صفر.';
+    else if(electrons < PROTONS){ const d = PROTONS - electrons; state = 'الحالة دلوقتي: أيون صوديوم موجب (كاتيون) Na⁺ — فقدت ' + d + (d===1?' إلكترون':' إلكترونات') + '، فالشحنة بقت +' + d + '.'; cls = 'warn'; }
+    else { const d = electrons - PROTONS; state = 'الحالة دلوقتي: أيون صوديوم سالب (أنيون) Na⁻ — كسبت ' + d + (d===1?' إلكترون':' إلكترونات') + '، فالشحنة بقت −' + d + '.'; cls = 'warn'; }
+    cardEl.innerHTML = `
+      <div class="card">
+        <h2><span class="dot"></span>الذرة: أصغر وحدة بتحمل خصائص العنصر</h2>
+        <p>كل ذرة ليها <b>نواة</b> في النص، وحواليها <b>إلكترونات</b> بتلف في مدارات اسمها مستويات الطاقة. النواة نفسها فيها نوعين من الجسيمات: بروتونات ونيوترونات.</p>
+        <ul>
+          <li><b>البروتون</b>: شحنته موجبة، وعدده هو <b>العدد الذري</b> اللي بيحدد نوع العنصر.</li>
+          <li><b>النيوترون</b>: مفيش عنده شحنة، وبيزود كتلة النواة.</li>
+          <li><b>الإلكترون</b>: شحنته سالبة، وبيتحرك في مستوى طاقة حوالين النواة.</li>
+        </ul>
+        <div class="kv">
+          <div><span>المجسم اللي قدامك</span>ذرة صوديوم (Na)</div>
+          <div><span>العدد الذري</span>11 (عدد البروتونات)</div>
+          <div><span>العدد الكتلي</span>23 (11 بروتون + 12 نيوترون)</div>
+          <div><span>توزيع الإلكترونات</span>${c.join(' ، ')}</div>
+        </div>
+        <div class="two">
+          <div><h3>الذرة</h3><p>عدد الإلكترونات = عدد البروتونات، فالذرة <b>متعادلة كهربيًا</b> وشحنتها صفر.</p></div>
+          <div><h3>الأيون</h3><p>لو فقدت إلكترونات بقت <b>أيون موجب (كاتيون)</b>، ولو كسبت إلكترونات بقت <b>أيون سالب (أنيون)</b>.</p></div>
+        </div>
+        <div class="state ${cls}">${state}</div>
+      </div>`;
+  }
+  function controls(){
+    controlsEl.innerHTML = '';
+    btn('شيل إلكترون (−)', ()=>{
+      if(electrons > 1){ electrons--; card(); setBadge('أيون'); }
+    });
+    btn('ضيف إلكترون (+)', ()=>{
+      if(electrons < 12){ electrons++; card(); setBadge('أيون'); }
+    });
+    const eb = btn('فكك النواة', (b)=>{
+      explodeTarget = explodeTarget ? 0 : 1;
+      b.classList.toggle('on', !!explodeTarget);
+    });
+    btn('إعادة ضبط', ()=>{ electrons = 11; explodeTarget = 0; card(); setBadge(''); controls(); });
+    const rb = btn('لف تلقائي', (b)=>{ rotOn = !rotOn; b.classList.toggle('on', rotOn); });
+    rb.classList.add('on');
+    card();
+  }
+  function tap(x,y){
+    const nuc = project([0,0,0]);
+    let best = null, bd = 1e9;
+    if(nuc){ const d = Math.hypot(nuc.x-x, nuc.y-y); if(d < 46){ best = 'النواة: 11 بروتون (+) و12 نيوترون'; bd = d; } }
+    for(let i=0;i<electrons;i++){
+      const p = electronPos(i); if(!p) continue;
+      const s = project(p); if(!s) continue;
+      const d = Math.hypot(s.x-x, s.y-y);
+      if(d < 30 && d < bd){ bd = d; best = 'إلكترون: شحنة سالبة، بيلف في مستوى طاقة'; }
+    }
+    setBadge(best || '');
+  }
+  return {init, frame, controls, tap, update(dt){ if(rotOn) CAM.yaw += dt*0.25; }, cam:{yaw:0.7,pitch:0.28,dist:5.4,target:[0,0,0]} };
+})();
+
+/* ===== ٢) المجموعة الشمسية ===== */
+const solarScene = (function(){
+  const P = [
+    {n:'عطارد', r:0.20, o:1.95, c:'#b8b2a6', yr:0.24, d:'4,879 كم', dist:'57.9 مليون كم', year:'88 يوم أرضي', day:'59 يوم أرضي', moons:'0', note:'أصغر كواكب المجموعة وأقربها للشمس. مفيش عنده غلاف جوي تقريبًا، فالحرارة بتتغير من +430°م بالنهار لـ −180°م بالليل.'},
+    {n:'الزهرة', r:0.30, o:2.45, c:'#e9c07d', yr:0.62, d:'12,104 كم', dist:'108.2 مليون كم', year:'225 يوم أرضي', day:'243 يوم أرضي', moons:'0', note:'أشد الكواكب سخونة (حوالي 465°م) بسبب الاحتباس الحراري في غلافه السميك من ثاني أكسيد الكربون. وبيلف حول نفسه في اتجاه معاكس للأرض.'},
+    {n:'الأرض', r:0.32, o:3.0, c:'#4f97dd', yr:1, d:'12,742 كم', dist:'149.6 مليون كم', year:'365.25 يوم', day:'24 ساعة', moons:'1 (القمر)', note:'الكوكب الوحيد اللي معروف إن فيه حياة، وفيه مياه سائلة على سطحه.'},
+    {n:'المريخ', r:0.25, o:3.6, c:'#c05a34', yr:1.88, d:'6,779 كم', dist:'227.9 مليون كم', year:'687 يوم أرضي', day:'24.6 ساعة', moons:'2 (فوبوس وديموس)', note:'الكوكب الأحمر بسبب أكسيد الحديد في ترابه، وفيه أعلى بركان في المجموعة الشمسية (أوليمبوس مونس).'},
+    {n:'المشتري', r:0.85, o:4.95, c:'#d8a86c', yr:11.86, d:'139,820 كم', dist:'778.5 مليون كم', year:'11.9 سنة أرضية', day:'9.9 ساعة', moons:'أكثر من 90 قمر', note:'أكبر كواكب المجموعة الشمسية. البقعة الحمراء العظيمة اللي عليه عاصفة أكبر من الأرض.'},
+    {n:'زحل', r:0.74, o:6.15, c:'#e3cd9a', yr:29.4, d:'116,460 كم', dist:'1,432 مليون كم', year:'29.4 سنة أرضية', day:'10.7 ساعة', moons:'أكثر من 270 قمر', note:'أشهر كوكب ليه حلقات، وهي مكوّنة من جليد وصخور. كثافته أقل من كثافة الماء.'},
+    {n:'أورانوس', r:0.52, o:7.0, c:'#8fd3d6', yr:84, d:'50,724 كم', dist:'2,867 مليون كم', year:'84 سنة أرضية', day:'17.2 ساعة', moons:'أكثر من 25 قمر', note:'بيلف على جانبه تقريبًا (ميل محوره حوالي 98°)، ولونه أزرق مخضر بسبب غاز الميثان.'},
+    {n:'نبتون', r:0.50, o:7.75, c:'#4f6fd6', yr:164.8, d:'49,244 كم', dist:'4,515 مليون كم', year:'164 سنة أرضية', day:'16.1 ساعة', moons:'أكثر من 14 قمر', note:'أبعد كوكب عن الشمس، وفيه أسرع رياح في المجموعة الشمسية (حوالي 2,100 كم/س).'}
+  ];
+  let t = 0, sel = -1, speed = 1, playing = true, stars = null, sunGlow = null, selGlow = null;
+  const angles = P.map((_,i)=> i*0.9);
+  function init(){
+    const s = [];
+    for(let i=0;i<150;i++){
+      const u = Math.random()*2-1, th = Math.random()*Math.PI*2, rr = 55 + Math.random()*35;
+      const rad = Math.sqrt(1-u*u);
+      s.push(Math.cos(th)*rad*rr, u*rr, Math.sin(th)*rad*rr, 0.75+Math.random()*0.25, 0.8+Math.random()*0.2, 1, 4+Math.random()*5);
+    }
+    stars = makePoints(s);
+    sunGlow = makePoints([[0,0,0, 1,0.72,0.35, 6.5]]);
+    selGlow = makePoints([[0,0,0, 0.5,0.95,1.0, 1.0]]);
+  }
+  function planetPos(i){
+    const a = angles[i];
+    return [Math.cos(a)*P[i].o, 0, Math.sin(a)*P[i].o];
+  }
+  function frame(dt){
+    if(playing) t += dt * speed;
+    if(playing) for(let i=0;i<P.length;i++) angles[i] += dt * speed * (1.35 / Math.pow(P[i].yr, 0.52));
+    // نجوم
+    gl.disable(gl.DEPTH_TEST);
+    beginGlow(); drawPoints(stars, 1.0); endGlow();
+    gl.enable(gl.DEPTH_TEST);
+    // مدارات
+    for(let i=0;i<P.length;i++){
+      const m = M4.trs([0,0,0],[P[i].o,P[i].o,P[i].o],{x:0,y:0,z:0});
+      drawLine(circleLine(96), m, [0.35,0.5,0.75], i === sel ? 0.55 : 0.16);
+    }
+    // الشمس
+    gl.useProgram(PM.p);
+    drawMesh(sphereMesh(24,16), M4.trs([0,0,0],[0.95,0.95,0.95],{x:0,y:0,z:0}), hex('#ffb43f'), 0.55);
+    // الكواكب
+    for(let i=0;i<P.length;i++){
+      const p = planetPos(i), r = P[i].r;
+      drawMesh(sphereMesh(i >= 4 ? 22 : 16, i >= 4 ? 14 : 10), M4.trs(p,[r,r,r],{x:0.2,y:t*0.15,z:0.1}), hex(P[i].c), 0.02);
+      if(P[i].n === 'زحل'){
+        const m = M4.trs(p,[r,r,r],{x:0.46,y:0,z:0.1});
+        drawMesh(annulusMesh(1.35, 2.05, 64), m, hex('#e8d9b0'), 0.05);
+      }
+    }
+    beginGlow();
+    updatePoints(sunGlow, [[0,0,0, 1,0.7,0.3, 6.5]]);
+    drawPoints(sunGlow, 1.0);
+    if(sel >= 0){
+      const p = planetPos(sel);
+      updatePoints(selGlow, [[p[0],p[1],p[2], 0.5,0.95,1.0, P[sel].r*3.6]]);
+      drawPoints(selGlow, 1.0);
+    }
+    endGlow();
+    const lab = [], placed = [];
+    for(let i=P.length-1;i>=0;i--){
+      const sp = project(planetPos(i));
+      if(!sp || sp.x < 10 || sp.x > stage.clientWidth-10 || sp.y < 12 || sp.y > stage.clientHeight-12) continue;
+      const lx = Math.min(stage.clientWidth - 42, Math.max(42, sp.x));
+      const y = Math.min(stage.clientHeight - 16, Math.max(16, sp.y - Math.max(15, P[i].r*26 + 12)));
+      if(i !== sel){
+        let clash = false;
+        for(const q of placed) if(Math.hypot(q.x-lx, q.y-y) < 40) { clash = true; break; }
+        if(clash) continue;
+      }
+      placed.push({x:lx, y:y});
+      lab.push({x:lx, y:y, text:P[i].n, on:i===sel});
+    }
+    setLabels(lab);
+  }
+  function card(){
+    if(sel < 0){
+      cardEl.innerHTML = `
+        <div class="card">
+          <h2><span class="dot"></span>المجموعة الشمسية: الشمس وثمانية كواكب</h2>
+          <p>الشمس نجم في مركز المجموعة، وحواليها بتلف ثمانية كواكب بالترتيب ده: <b>عطارد، الزهرة، الأرض، المريخ، المشتري، زحل، أورانوس، نبتون</b>. دوس على أي كوكب في المجسم عشان يظهر كارت معلوماته.</p>
+          <ul>
+            <li><b>الكواكب الداخلية</b> (عطارد، الزهرة، الأرض، المريخ): صغيرة وحجرية.</li>
+            <li><b>الكواكب الخارجية</b> (المشتري، زحل، أورانوس، نبتون): أكبر بكثير ومكوّنة أساسًا من غازات.</li>
+            <li>كل الكواكب بتلف حول الشمس في نفس الاتجاه، وكل واحد ليه مداره الخاص.</li>
+          </ul>
+          <div class="state">ملاحظة مهمة: الأحجام والمسافات في المجسم ده <b>مش بمقياس حقيقي</b> — لو كانت بمقياس حقيقي الشمس كانت هتبقى أكبر بكتير والمسافات أطول بمراحل، والكواكب كانت هتبان نقط صغيرة.</div>
+        </div>`;
+      return;
+    }
+    const p = P[sel];
+    cardEl.innerHTML = `
+      <div class="card">
+        <h2><span class="dot"></span>${p.n}</h2>
+        <div class="kv">
+          <div><span>القطر</span>${p.d}</div>
+          <div><span>البعد عن الشمس</span>${p.dist}</div>
+          <div><span>مدة السنة</span>${p.year}</div>
+          <div><span>مدة اليوم</span>${p.day}</div>
+          <div><span>الأقمار</span>${p.moons}</div>
+          <div><span>ترتيبه من الشمس</span>${sel+1}</div>
+        </div>
+        <p>${p.note}</p>
+        <div class="state">دوس على كوكب تاني في المجسم، أو «المجموعة كلها» ترجع للشرح العام.</div>
+      </div>`;
+  }
+  function controls(){
+    controlsEl.innerHTML = '';
+    const pb = btn(playing ? 'إيقاف الحركة' : 'تشغيل الحركة', (b)=>{ playing = !playing; b.textContent = playing ? 'إيقاف الحركة' : 'تشغيل الحركة'; });
+    if(!playing) pb.classList.remove('on');
+    btn('أسرع', ()=>{ speed = Math.min(4, speed + 0.5); });
+    btn('أبطأ', ()=>{ speed = Math.max(0.2, speed - 0.5); });
+    btn('المجموعة كلها', ()=>{ sel = -1; setBadge(''); card(); controls(); });
+    card();
+  }
+  function tap(x,y){
+    let best = -1, bd = 1e9;
+    for(let i=0;i<P.length;i++){
+      const s = project(planetPos(i)); if(!s) continue;
+      const d = Math.hypot(s.x-x, s.y-y);
+      const lim = Math.max(26, 90/Math.max(1, s.w));
+      if(d < lim && d < bd){ bd = d; best = i; }
+    }
+    if(best >= 0){ sel = best; setBadge(P[best].n); card(); controls(); }
+    else { sel = -1; setBadge(''); card(); controls(); }
+  }
+  return {init, frame, controls, tap, update(){}, cam:{yaw:0.55,pitch:0.95,dist:18.5,target:[0,0,0]}};
+})();
+
+/* ===== خطوط عامة ===== */
+function segBuf(){
+  if(meshCache.seg) return meshCache.seg;
+  const b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0,0, 0,1,0]), gl.STATIC_DRAW);
+  return meshCache.seg = b;
+}
+function polyBuf(arr){
+  const b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+  return b;
+}
+function drawSeg(model, color, alpha){
+  gl.useProgram(PL.p);
+  gl.uniformMatrix4fv(PL.u.uModel, false, model);
+  gl.uniform3f(PL.u.uColor, color[0], color[1], color[2]);
+  gl.uniform1f(PL.u.uAlpha, alpha);
+  gl.bindBuffer(gl.ARRAY_BUFFER, segBuf());
+  gl.enableVertexAttribArray(PL.a.aPos); gl.vertexAttribPointer(PL.a.aPos, 3, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(gl.LINES, 0, 2);
+}
+function drawPoly(buf, n, color, alpha, mode){
+  gl.useProgram(PL.p);
+  gl.uniformMatrix4fv(PL.u.uModel, false, M4.id());
+  gl.uniform3f(PL.u.uColor, color[0], color[1], color[2]);
+  gl.uniform1f(PL.u.uAlpha, alpha);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.enableVertexAttribArray(PL.a.aPos); gl.vertexAttribPointer(PL.a.aPos, 3, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(mode || gl.LINE_STRIP, 0, n);
+}
+
+/* ===== ٣) عالم الكم ===== */
+const quantumScene = (function(){
+  const MODES = [
+    {id:'slit', t:'ازدواجية الموجة والجسيم'},
+    {id:'unc',  t:'مبدأ عدم اليقين'},
+    {id:'ent',  t:'التشابك الكمي'},
+    {id:'lvl',  t:'مستويات الطاقة'}
+  ];
+  let mode = 'slit', t = 0;
+  // حالة كل وضع
+  let slitWave = true, slitMeasured = false, dots = [], fringe = null, slitDots = null, slitSrc = null;
+  let uncV = 0.5, cloud = null, momo = null, uncArrowL = 1;
+  let entSpin = 0, entAnim = 0, entLink = null, entGlow = null;
+  let lvl = 0, lvlTarget = 0, photon = null, lvlPhase = 0, lvlGlow = null;
+
+  function init(){
+    t = 0; dots = []; fringe = null;
+    if(mode === 'slit') initSlit();
+    if(mode === 'unc') initUnc();
+    if(mode === 'ent') initEnt();
+    if(mode === 'lvl') initLvl();
+  }
+  /* --- الشقين --- */
+  function slitIntensity(x){
+    if(!slitWave || slitMeasured){
+      const g = (c)=>Math.exp(-Math.pow((x-c)/0.115, 2));
+      return Math.min(1, g(-0.30) + g(0.30));
+    }
+    const env = Math.exp(-Math.pow(x/1.55, 2));
+    return Math.pow(Math.cos(Math.PI * 2.55 * x), 2) * env;
+  }
+  function initSlit(){
+    if(!slitDots) slitDots = makePoints(new Array(7*14).fill(0));
+    if(!slitSrc) slitSrc = makePoints([[0,0,2.4, 1,0.88,0.55, 1.1]]);
+    dots = [];
+    for(let i=0;i<14;i++) dots.push({p:Math.random(), x:sampleSlitX()});
+  }
+  function sampleSlitX(){
+    for(let k=0;k<40;k++){
+      const x = (Math.random()*2-1)*1.75;
+      if(Math.random() < slitIntensity(x)) return x;
+    }
+    return (Math.random()*2-1)*0.6;
+  }
+  function frameSlit(dt){
+    gl.useProgram(PM.p);
+    // حاجز فيه شقين
+    const wall = hex('#3c4f6e');
+    drawMesh(boxMesh(), M4.trs([-1.095,0,0],[0.705,0.85,0.03],{x:0,y:0,z:0}), wall, 0.02);
+    drawMesh(boxMesh(), M4.trs([ 1.095,0,0],[0.705,0.85,0.03],{x:0,y:0,z:0}), wall, 0.02);
+    drawMesh(boxMesh(), M4.trs([0,0,0],[0.21,0.85,0.03],{x:0,y:0,z:0}), wall, 0.02);
+    // الشاشة
+    drawMesh(boxMesh(), M4.trs([0,0,-1.92],[2.15,1.05,0.02],{x:0,y:0,z:0}), hex('#16233c'), 0.02);
+    // المصدر
+    drawMesh(sphereMesh(12,8), M4.trs([0,0,2.4],[0.11,0.11,0.11],{x:0,y:0,z:0}), hex('#ffe08a'), 0.9);
+    // خطوط التداخل على الشاشة
+    beginGlow();
+    for(let i=0;i<44;i++){
+      const x = -1.95 + i*3.9/43;
+      const I = slitIntensity(x);
+      if(I < 0.02) continue;
+      drawMesh(boxMesh(), M4.trs([x,0,-1.88],[0.045,0.9,0.01],{x:0,y:0,z:0}), [0.34,0.72,1.0], 0.9, Math.min(1, I*0.8));
+    }
+    // جسيمات بتعدي
+    const arr = [];
+    for(const d of dots){
+      d.p += dt*0.5;
+      if(d.p >= 1){ d.p = 0; d.x = sampleSlitX(); }
+      const z = 2.4 - d.p*4.3;
+      arr.push(d.x*Math.min(1, d.p*1.05), 0, z, 0.8,0.97,1.0, 0.75);
+    }
+    updatePoints(slitDots, arr);
+    drawPoints(slitDots, 1.0);
+    drawPoints(slitSrc, 1.0);
+    endGlow();
+  }
+  /* --- عدم اليقين --- */
+  function initUnc(){
+    const sx = 0.18 + (1-uncV)*1.15;
+    const pts = [];
+    for(let i=0;i<190;i++){
+      const g = (Math.random()+Math.random()+Math.random()-1.5)/1.5;
+      const x = g * sx;
+      const y = (Math.random()*2-1)*0.22, z = (Math.random()*2-1)*0.22;
+      const b = Math.max(0, 1 - Math.abs(x)/(sx*1.5));
+      pts.push(x, y, z, 0.30+0.55*b, 0.70+0.28*b, 1.0, 0.12 + 0.42*b);
+    }
+    if(cloud) gl.deleteBuffer(cloud.vbo);
+    cloud = makePoints(pts);
+    // سهم كمية الحركة: طوله بيكبر لما السرعة تبقى محددة، والتلخبط بيقل
+    const arrow = [];
+    const L = 0.45 + uncV*1.35;
+    for(let i=0;i<26;i++){
+      const g = (Math.random()+Math.random()+Math.random()-1.5)/1.5;
+      const t = Math.random();
+      arrow.push(0.1 + t*L, g*(1-uncV)*0.42, g*(1-uncV)*0.42, 1,0.82,0.45, 0.22);
+    }
+    if(momo) gl.deleteBuffer(momo.vbo);
+    momo = makePoints(arrow);
+    uncArrowL = L;
+  }
+  function frameUnc(dt){
+    beginGlow(); drawPoints(cloud, 1.0); drawPoints(momo, 1.0); endGlow();
+    gl.useProgram(PM.p);
+    drawMesh(sphereMesh(14,10), M4.trs([0,0,0],[0.085,0.085,0.085],{x:0,y:0,z:0}), hex('#ffffff'), 1.2);
+    // سهم اتجاه كمية الحركة
+    const L = uncArrowL || 1;
+    drawMesh(boxMesh(), M4.trs([0.1+L/2,0,0],[L/2,0.012,0.012],{x:0,y:0,z:0}), [1,0.82,0.45], 0.6);
+    drawMesh(sphereMesh(12,8), M4.trs([0.1+L,0,0],[0.075,0.075,0.075],{x:0,y:0,z:0}), [1,0.85,0.5], 0.7);
+  }
+  /* --- التشابك --- */
+  function initEnt(){
+    entSpin = 0; entAnim = 0;
+    const w = [];
+    for(let i=0;i<=60;i++){ const u = i/60; w.push(-1.25 + u*2.5, Math.sin(u*Math.PI*6)*0.14, 0); }
+    if(entLink) gl.deleteBuffer(entLink);
+    entLink = polyBuf(w);
+    if(!entGlow) entGlow = makePoints([[-1.25,0,0, 0.45,0.95,1, 1.2],[1.25,0,0, 0.7,0.6,1, 1.2]]);
+  }
+  function frameEnt(dt){
+    if(entAnim > 0) entAnim = Math.max(0, entAnim - dt*1.2);
+    gl.useProgram(PM.p);
+    const c1 = hex('#7fe8ff'), c2 = hex('#b79bff');
+    drawMesh(sphereMesh(18,13), M4.trs([-1.25,0,0],[0.21,0.21,0.21],{x:0,y:t*0.6,z:0}), c1, 0.6);
+    drawMesh(sphereMesh(18,13), M4.trs([ 1.25,0,0],[0.21,0.21,0.21],{x:0,y:-t*0.6,z:0}), c2, 0.6);
+    const s1 = entSpin === 0 ? 1 : entSpin, s2 = -s1;
+    const arrow = (x, s, col)=>{
+      const y0 = 0.22*s, y1 = 0.95*s;
+      drawMesh(boxMesh(), M4.trs([x,(y0+y1)/2,0],[0.035,Math.abs(y1-y0)/2,0.035],{x:0,y:0,z:0}), col, 0.5);
+      drawMesh(sphereMesh(10,7), M4.trs([x,y1,0],[0.075,0.075,0.075],{x:0,y:0,z:0}), col, 0.45);
+    };
+    arrow(-1.25, s1, [0.6,1,0.95]);
+    arrow( 1.25, s2, [0.85,0.8,1]);
+    drawPoly(entLink, 61, [0.6,0.85,1], entSpin === 0 ? 0.2 : 0.4 + 0.55*entAnim, gl.LINE_STRIP);
+    beginGlow();
+    drawPoints(entGlow, 1.0);
+    endGlow();
+  }
+  /* --- مستويات الطاقة --- */
+  function initLvl(){
+    lvl = 0; lvlTarget = 0; photon = null; lvlPhase = 0;
+    if(!lvlGlow) lvlGlow = makePoints(new Array(7*2).fill(0));
+  }
+  const LVL_R = [0.8, 1.35, 1.9];
+  function frameLvl(dt){
+    const rot = {x:0.5,y:0.2};
+    gl.useProgram(PM.p);
+    // النواة
+    drawMesh(sphereMesh(16,12), M4.trs([0,0,0],[0.15,0.15,0.15],{x:0,y:0,z:0}), hex('#ff8f66'), 0.45);
+    for(let i=0;i<3;i++){
+      const m = M4.trs([0,0,0],[LVL_R[i],LVL_R[i],LVL_R[i]],rot);
+      drawLine(circleLine(80), m, i === Math.round(lvl) ? [0.55,0.95,1.0] : [0.45,0.6,0.85], i === Math.round(lvl) ? 0.85 : 0.22);
+    }
+    // حركة الإلكترون بين المستويات
+    lvl += (lvlTarget - lvl) * Math.min(1, dt*2.2);
+    const r = LVL_R[Math.max(0,Math.round(lvl))] + (LVL_R[1]-LVL_R[0])*0;
+    const rr = LVL_R[0] + (LVL_R[2]-LVL_R[0])*(lvl/2);
+    const ang = t*1.6;
+    const rm = M4.trs([0,0,0],[1,1,1],rot);
+    const ep = xf(rm, [Math.cos(ang)*rr, 0, Math.sin(ang)*rr]);
+    drawMesh(sphereMesh(12,8), M4.trs(ep,[0.07,0.07,0.07],{x:0,y:0,z:0}), hex('#63e6ff'), 1.0);
+    // الفوتون
+    beginGlow();
+    const arr = [[ep[0],ep[1],ep[2], 0.5,0.95,1, 0.7]];
+    if(photon){
+      photon.p += dt * photon.sp;
+      if(photon.p >= 1){ photon = null; }
+      else {
+        const x = photon.from[0] + (photon.to[0]-photon.from[0])*photon.p;
+        const y = photon.from[1] + (photon.to[1]-photon.from[1])*photon.p;
+        const z = photon.from[2] + (photon.to[2]-photon.from[2])*photon.p;
+        arr.push(x, y, z, photon.c[0], photon.c[1], photon.c[2], 1.5);
+      }
+    }
+    updatePoints(lvlGlow, arr);
+    drawPoints(lvlGlow, 1.0);
+    endGlow();
+    // منطق: بعد الامتصاص يرجع تلقائيًا بعد شوية
+    if(lvlTarget === 2 && !photon){
+      lvlPhase += dt;
+      if(lvlPhase > 1.6){ lvlPhase = 0; lvlTarget = 0;
+        photon = {from:[0.35,0.1,0.1], to:[3.2,1.6,0.6], p:0, sp:0.9, c:[0.5,1,0.9]};
+      }
+    }
+  }
+  function frame(dt){
+    t += dt;
+    if(mode === 'slit') frameSlit(dt);
+    else if(mode === 'unc') frameUnc(dt);
+    else if(mode === 'ent') frameEnt(dt);
+    else frameLvl(dt);
+  }
+  function card(){
+    let h = '';
+    if(mode === 'slit'){
+      h = `<div class="card">
+        <h2><span class="dot"></span>ازدواجية الموجة والجسيم</h2>
+        <p>الضوء والإلكترونات مش دائمًا بيتصرفوا كجسيمات صغيرة. لو عدّت من <b>شقين</b> من غير ما تراقبها، بتوصل الشاشة على شكل <b>خطوط تداخل</b> — كأنها موجة عدّت من الشقين مع بعض. ولو قِست الشقوف عشان تعرف كل جسيم عدّى منين، خطوط التداخل بتختفي وبيبقى <b>شريطين</b> بس، زي أي جسيم عادي.</p>
+        <ul>
+          <li><b>وضع الموجة</b>: خطوط تداخل واضحة (نتيجة تراكب الموجتين).</li>
+          <li><b>وضع الجسيم</b> أو <b>القياس</b>: شريطين بس، لأن القياس بيدمّر التداخل.</li>
+        </ul>
+        <div class="state">دوس على «جسيم / موجة» و«قِس الشقوف» وشوف الفرق على الشاشة. التجربة الحقيقية بتتعمل بشقين دقيقين وشاشة، والمجسم ده تمثيل مبسّط ليها.</div>
+      </div>`;
+    } else if(mode === 'unc'){
+      const sx = 1.0 - 0.85*uncV, sp = 0.10 + 0.75*uncV;
+      const dx = (sx*1.1).toFixed(2), dp = (1/(sx*1.1)).toFixed(2);
+      h = `<div class="card">
+        <h2><span class="dot"></span>مبدأ عدم اليقين (هايزنبرج)</h2>
+        <p>مستحيل تحدد <b>مكان</b> الجسيم و<b>كمية حركته</b> (سرعته × كتلته) بدقة كاملة في نفس اللحظة. كل ما تعرف المكان بدقة أكتر، السرعة تبقى أقل وضوحًا، والعكس.</p>
+        <div class="state">Δx × Δp ≥ ħ/2 — العلاقة دي بتقول إن حاصل ضرب عدم اليقين في الاتنين ما ينفعش يبقى صفر.</div>
+        <ul>
+          <li>حرّك الشريط ناحية «مكان محدد»: السحابة بتضيق، وسهم السرعة بيتلخبط وبيطول مداه.</li>
+          <li>حرّكه ناحية «سرعة محددة»: سهم السرعة بيبقى واضح، ومكان الجسيم بيتوزع على مساحة أوسع.</li>
+        </ul>
+        <p>المجسم ده تقريبي: الأرقام اللي فوق مش محسوبة بوحدات فيزيائية حقيقية، بس بتوضح العلاقة العكسية.</p>
+      </div>`;
+    } else if(mode === 'ent'){
+      h = `<div class="card">
+        <h2><span class="dot"></span>التشابك الكمي</h2>
+        <p>لو جسيمين بقوا <b>متشابكين</b>، قياس صفة في واحد (زي اتجاه الدوران) بيحدد فورًا الصفة المقابلة في التاني، مهما كانت المسافة بينهم. الحالتين بقوا مرتبطين كحالة واحدة.</p>
+        <ul>
+          <li>دوس «قِس الجسيم الأول»: هيطلع دوران عشوائي، والتاني هيبقى عكسه بالظبط.</li>
+          <li>الارتباط ده <b>مش</b> نقل معلومات أسرع من الضوء: ما ينفعش تعرف نتيجة القياس عندك قبل ما توصلك برسالة عادية.</li>
+        </ul>
+        <div class="state">الخط المتموّج بين الجسيمين بيرمز للارتباط، مش لحبل أو قوة بتمر بينهم.</div>
+      </div>`;
+    } else {
+      h = `<div class="card">
+        <h2><span class="dot"></span>مستويات الطاقة</h2>
+        <p>الإلكترون جوه الذرة ما ينفعش يبقى في أي مكان؛ مسموح له بمستويات طاقة محددة بس (كمّات).</p>
+        <ul>
+          <li><b>امتصاص</b>: لو الفوتون طاقته بتساوي الفرق بين مستويين، الإلكترون بيطلع للمستوى الأعلى.</li>
+          <li><b>انبعاث</b>: لما يرجع للمستوى الأقل، بيبعث فوتون طاقته بتساوي نفس الفرق.</li>
+          <li>كل فرق طاقة ليه لون معيّن، وعشان كده كل عنصر ليه <b>خطوط طيف</b> مميزة.</li>
+        </ul>
+        <div class="state">دوس «امتصاص فوتون» وشوف الإلكترون بيطلع، وبعدها بيرجع وينبعث فوتون.</div>
+      </div>`;
+    }
+    cardEl.innerHTML = h;
+  }
+  const CAMPRESET = {slit:{yaw:0.45,pitch:0.42,dist:6.8}, unc:{yaw:0.18,pitch:0.10,dist:3.6}, ent:{yaw:0.0,pitch:0.06,dist:4.6}, lvl:{yaw:0.0,pitch:0.34,dist:4.9}};
+  function controls(){
+    controlsEl.innerHTML = '';
+    const cp = CAMPRESET[mode];
+    if(cp){ CAM.yaw = cp.yaw; CAM.pitch = cp.pitch; CAM.dist = cp.dist; }
+    CAM.target = (mode === 'slit') ? [0,0,0.35] : [0,0,0];
+    MODES.forEach(m=>{
+      const b = btn(m.t, ()=>{ mode = m.id; init(); controls(); card(); setBadge(''); }, mode === m.id ? 'on' : '');
+    });
+    if(mode === 'slit'){
+      const b1 = btn(slitWave ? 'وضع: موجة' : 'وضع: جسيم', (b)=>{
+        slitWave = !slitWave; b.textContent = slitWave ? 'وضع: موجة' : 'وضع: جسيم'; initSlit();
+      });
+      b1.classList.toggle('on', slitWave);
+      const b2 = btn(slitMeasured ? 'القياس شغّال' : 'قِس الشقوف', (b)=>{
+        slitMeasured = !slitMeasured; b.classList.toggle('on', slitMeasured);
+        b.textContent = slitMeasured ? 'القياس شغّال' : 'قِس الشقوف'; initSlit();
+      });
+    } else if(mode === 'unc'){
+      rangeRow('دقة المكان', 0, 1, uncV, 0.01, (v)=>{ uncV = v; initUnc(); card(); });
+    } else if(mode === 'ent'){
+      btn('قِس الجسيم الأول', ()=>{ entSpin = Math.random() < 0.5 ? 1 : -1; entAnim = 1; setBadge('القياس تم — الجسيم التاني أخد العكس فورًا'); });
+      btn('إعادة ضبط', ()=>{ entSpin = 0; entAnim = 0; setBadge(''); });
+    } else {
+      btn('امتصاص فوتون', ()=>{
+        photon = {from:[3.4,1.9,0.8], to:[0.35,0.1,0.1], p:0, sp:0.85, c:[0.75,0.6,1]};
+        lvlTarget = 2; lvlPhase = 0; setBadge('الإلكترون طلع لمستوى أعلى');
+      });
+      btn('إعادة ضبط', ()=>{ initLvl(); setBadge(''); });
+    }
+    card();
+  }
+  function tap(x,y){
+    if(mode === 'ent'){
+      const a = project([-1.25,0,0]);
+      if(a && Math.hypot(a.x-x, a.y-y) < 46){
+        entSpin = Math.random() < 0.5 ? 1 : -1; entAnim = 1;
+        setBadge('قِست الجسيم الأول — التاني أخد العكس');
+      }
+    } else if(mode === 'lvl'){
+      const a = project([0,0,0]);
+      if(a && Math.hypot(a.x-x, a.y-y) < 90){
+        photon = {from:[3.4,1.9,0.8], to:[0.35,0.1,0.1], p:0, sp:0.85, c:[0.75,0.6,1]};
+        lvlTarget = 2; lvlPhase = 0; setBadge('امتصاص فوتون');
+      }
+    }
+  }
+  return {init, frame, controls, tap, update(){}, cam:{yaw:0.0,pitch:0.12,dist:6.2,target:[0,0,0]}};
+})();
+
+/* ===== التشغيل ===== */
+const SCENES = {atom: atomScene, solar: solarScene, quantum: quantumScene};
+let SCN = null, curName = 'atom';
+function setScene(name){
+  if(!SCENES[name]) return;
+  curName = name; SCN = SCENES[name];
+  CAM.yaw = SCN.cam.yaw; CAM.pitch = SCN.cam.pitch; CAM.dist = SCN.cam.dist; CAM.target = SCN.cam.target.slice();
+  setBadge('');
+  setLabels([]);
+  [...tabsEl.children].forEach(b=>b.classList.toggle('on', b.dataset.scene === name));
+  if(SCN.init) SCN.init();
+  SCN.controls();
+}
+tabsEl.addEventListener('click', e=>{
+  const b = e.target.closest('.tab'); if(!b) return;
+  setScene(b.dataset.scene);
+});
+window.addEventListener('resize', ()=>{ resize(); });
+window.addEventListener('orientationchange', ()=> setTimeout(resize, 250));
+
+let last = performance.now(), acc = 0, frames = 0, quality = 1;
+function loop(now){
+  requestAnimationFrame(loop);
+  if(!gl || !SCN) return;
+  if(document.hidden){ last = now; return; }
+  let dt = (now - last)/1000; last = now;
+  if(dt > 0.12) dt = 0.12;
+  // تخفيف تلقائي لو الجهاز بطيء
+  acc += dt; frames++;
+  if(acc > 2.0){
+    const fps = frames/acc;
+    if(fps < 32 && quality > 0.62){ quality = Math.max(0.62, quality - 0.2); resize(); }
+    else if(fps > 55 && quality < 1){ quality = Math.min(1, quality + 0.1); resize(); }
+    acc = 0; frames = 0;
+  }
+  SCN.update(dt);
+  beginFrame();
+  SCN.frame(dt);
+}
+try{
+  resize();
+  setScene('atom');
+  requestAnimationFrame(loop);
+}catch(err){
+  stage.innerHTML = '<div class="nogl">حصل خطأ في تشغيل المجسم: ' + (err && err.message ? err.message : '') + '</div>';
+}
+</script>
+</body>
+</html>
