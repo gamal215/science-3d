@@ -116,6 +116,38 @@ footer .sig{color:#b9c8dd}
   padding:5px 11px;border-radius:999px;font:inherit;font-size:12.5px;cursor:pointer
 }
 .langs button.on{background:rgba(94,224,200,.18);border-color:rgba(94,224,200,.55);color:#dffaf4;font-weight:700}
+/* ==== v3 design layer ==== */
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stats span{font-size:12.5px;color:#b9c8dd;border:1px solid var(--line);background:rgba(255,255,255,.04);padding:4px 11px;border-radius:999px}
+.stats b{color:#5ee0c8;font-weight:800}
+@keyframes tapHint{0%{box-shadow:0 0 0 0 rgba(94,224,200,.55)}70%{box-shadow:0 0 0 12px rgba(94,224,200,0)}100%{box-shadow:0 0 0 0 rgba(94,224,200,0)}}
+.controls button:first-child{animation:tapHint 2.2s ease-out 1}
+h1{font-weight:800;letter-spacing:-.4px}
+h1 b{background:linear-gradient(90deg,#5ee0c8,#9d8cff 60%,#ff9a5a);-webkit-background-clip:text;background-clip:text;color:transparent}
+header{position:relative;padding:10px 2px 16px}
+header:after{content:'';display:block;height:1px;margin-top:14px;background:linear-gradient(90deg,transparent,rgba(94,224,200,.5),rgba(157,140,255,.5),transparent)}
+.tabs{position:relative;mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.tab{backdrop-filter:blur(6px)}
+.tab.on{box-shadow:0 6px 22px -10px rgba(94,224,200,.9), inset 0 1px 0 rgba(255,255,255,.12)}
+.stage{border-radius:24px;box-shadow:0 26px 60px -34px #000, inset 0 0 0 1px rgba(255,255,255,.04)}
+.stage:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:24px;
+  background:radial-gradient(115% 85% at 50% 38%, rgba(0,0,0,0) 42%, rgba(3,6,12,.62) 100%);
+  box-shadow:inset 0 0 70px rgba(0,0,0,.55)}
+.stage .hint{bottom:12px;letter-spacing:.2px}
+.stage .badge{top:12px;inset-inline-end:12px;box-shadow:0 6px 18px -8px #000}
+#card,.stage{transition:opacity .28s ease, transform .28s ease}
+.sw{opacity:0;transform:translateY(6px)}
+.controls button,.controls label{min-height:44px;display:inline-flex;align-items:center;gap:7px;border-radius:14px;padding:9px 15px;font-size:14.5px;box-shadow:0 10px 24px -20px #000}
+.controls button:active{transform:scale(.97)}
+.controls button.on{box-shadow:0 8px 26px -14px rgba(157,140,255,.9), inset 0 1px 0 rgba(255,255,255,.14)}
+.card{border-radius:20px;box-shadow:0 22px 50px -40px #000}
+.card h2{font-size:19px;line-height:1.5}
+.card h2 .dot{box-shadow:0 0 14px rgba(94,224,200,.9)}
+.card details{border-radius:14px}
+.card summary{padding:2px 0}
+.card li::marker{color:#5ee0c8}
+.langs button{transition:.15s}
+.langs button:hover{color:#dffaf4;border-color:rgba(94,224,200,.4)}
 @media (min-width:700px){
   .stage{max-width:660px;margin:0 auto}
   .controls{max-width:660px;margin:12px auto 14px;justify-content:center}
@@ -133,6 +165,7 @@ footer .sig{color:#b9c8dd}
   <header>
     <h1 id="hTitle">مجسمات علمية <b>٣دي</b></h1>
     <p id="hSub">لفّ المجسم بإيدك، دوس على اللي عايز تعرفه، واقرأ الشرح تحته.</p>
+    <div class="stats" id="stats"></div>
   </header>
 
   <div class="langs" id="langs"></div>
@@ -781,7 +814,12 @@ void main(){
   float d1 = max(dot(N, normalize(vec3(0.55,0.85,0.6))), 0.0);
   float d2 = max(dot(N, normalize(vec3(-0.7,-0.2,-0.6))), 0.0);
   float rim = pow(1.0 - max(dot(N,V),0.0), 2.4);
-  vec3 c = uColor * (0.20 + 0.80*d1 + 0.22*d2) + uColor*rim*(0.35+uFres) + uColor*uEmis;
+  vec3 L1 = normalize(vec3(0.55,0.85,0.6));
+  vec3 H = normalize(L1 + V);
+  float spec = pow(max(dot(N,H),0.0), 28.0) * 0.55;
+  float spec2 = pow(max(dot(N, normalize(vec3(-0.7,-0.2,-0.6)+V)),0.0), 40.0) * 0.18;
+  vec3 c = uColor * (0.20 + 0.80*d1 + 0.22*d2) + uColor*rim*(0.35+uFres) + uColor*uEmis
+         + vec3(1.0,0.97,0.92)*(spec+spec2);
   gl_FragColor = vec4(c, uAlpha);
 }`;
 const VS_PT = `
@@ -1549,6 +1587,11 @@ function polyBuf(arr){
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.DYNAMIC_DRAW);
   return b;
 }
+function segBetweenY(a,b){
+  const dx=b[0]-a[0], dy=b[1]-a[1], dz=b[2]-a[2];
+  const len=Math.hypot(dx,dy,dz)||1;
+  return [dx/len,0,0,0, 0,dy/len,0,0, 0,0,dz/len,0, a[0],a[1],a[2],1];
+}
 function drawSeg(model, color, alpha){
   gl.useProgram(PL.p);
   gl.uniformMatrix4fv(PL.u.uModel, false, model);
@@ -1819,7 +1862,165 @@ const dimsScene = (function(){
 })();
 
 /* ===== التشغيل ===== */
-const ORDER = [['atom',atomScene],['solar',solarScene],['quantum',quantumScene],['blackhole',blackholeScene],['bigbang',bigbangScene],['dna',dnaScene],['parallel',parallelScene],['dims',dimsScene]];
+
+/* ===== ٩) الخلية ===== */
+const cellScene = (function(){
+  let t = 0, div = 0, divTarget = 0, mito = [], spinOn = true, glow = null;
+  const C_MEM = [0.42,0.92,0.84], C_NUC = [0.66,0.52,1.0], C_MIT = [1.0,0.62,0.35];
+  function init(){
+    mito = [];
+    for(let i=0;i<6;i++) mito.push({a:i/6*Math.PI*2, r:0.78, y:(i%2?0.22:-0.26), s:0.15});
+    if(!glow) glow = makePoints(new Array(7*4).fill(0));
+    div = 0; divTarget = 0; t = 0;
+  }
+  function cellShell(cx, sc){
+    const rings = [{x:0,y:0,z:0},{x:Math.PI/2,y:0,z:0},{x:0,y:0,z:Math.PI/2},
+                   {x:Math.PI/4,y:0.6,z:0},{x:-Math.PI/4,y:0.6,z:Math.PI/3}];
+    for(const r of rings){
+      drawLine(circleLine(64), M4.trs([cx,0,0],[sc,sc,sc],r), C_MEM, 0.34);
+    }
+  }
+  function frame(dt){
+    t += dt;
+    div += (divTarget - div) * Math.min(1, dt*2.2);
+    const off = div*1.05, sc = 1 - div*0.2;
+    cellShell(-off, sc); cellShell(off, sc);
+    gl.useProgram(PM.p);
+    const halves = div > 0.12 ? [-1,1] : [0];
+    for(const h of halves){
+      drawMesh(sphereMesh(20,14), M4.trs([h*off, 0.02, 0],[0.44,0.44,0.44],{x:0,y:t*0.18,z:0}), C_NUC, 0.28, 1);
+    }
+    for(const m of mito){
+      const ang = m.a + t*0.25;
+      const p = [Math.cos(ang)*m.r*sc + off, m.y, Math.sin(ang)*m.r*sc];
+      const pm = [Math.cos(ang)*m.r*sc - off, m.y, Math.sin(ang)*m.r*sc];
+      drawMesh(sphereMesh(12,8), M4.trs(p,[m.s,m.s*0.55,m.s],{x:0,y:ang,z:0}), C_MIT, 0.32, 1);
+      if(div > 0.12) drawMesh(sphereMesh(12,8), M4.trs(pm,[m.s,m.s*0.55,m.s],{x:0,y:ang,z:0}), C_MIT, 0.32, 1);
+    }
+    beginGlow();
+    const pts = [];
+    for(const h of halves) pts.push(h*off, 0.02, 0, 0.75,0.62,1, 3.4);
+    updatePoints(glow, pts); drawPoints(glow, 1);
+    endGlow();
+  }
+  function card(){
+    const st = div > 0.5 ? cur.ui.cellTwo : cur.ui.cellOne;
+    cardEl.innerHTML = sceneCard('cell', '<div class="state">'+st+'</div>');
+  }
+  function controls(){
+    controlsEl.innerHTML = '';
+    btn(divTarget ? cur.ui.undivide : cur.ui.divide, (b)=>{
+      divTarget = divTarget ? 0 : 1;
+      b.textContent = divTarget ? cur.ui.undivide : cur.ui.divide;
+      b.classList.toggle('on', !!divTarget);
+      card();
+    });
+    btn(cur.ui.spin, (b)=>{ spinOn = !spinOn; b.classList.toggle('on', spinOn); }).classList.add('on');
+    card();
+  }
+  function tap(){}
+  return {init, frame, controls, tap, update(dt){ if(spinOn) CAM.yaw += dt*0.16; }, cam:{yaw:0.6,pitch:0.34,dist:5.4,target:[0,0,0]} };
+})();
+
+/* ===== ١٠) موجات الجاذبية ===== */
+const gwScene = (function(){
+  let t = 0, mass = 1, merging = 0, rings = [], spinOn = true;
+  function init(){
+    rings = [];
+    for(let i=0;i<7;i++) rings.push({r: 0.5 + i*0.45, ph: i*0.7});
+    t = 0; merging = 0;
+  }
+  function frame(dt){
+    t += dt;
+    const speed = 1.5 / (0.5 + mass*0.7);
+    let sep = 0.62;
+    if(merging > 0){
+      merging = Math.min(1, merging + dt*0.55);
+      sep = 0.62 * (1 - merging*0.98);
+    }
+    const ang = t*speed;
+    const p1 = [Math.cos(ang)*sep, 0, Math.sin(ang)*sep];
+    const p2 = [-p1[0], 0, -p1[2]];
+    const rad = 0.20 + mass*0.05;
+    gl.useProgram(PM.p);
+    drawMesh(sphereMesh(18,14), M4.trs(p1,[rad,rad,rad],{x:0,y:0,z:0}), [0.78,0.9,1.0], 0.55, 1);
+    drawMesh(sphereMesh(18,14), M4.trs(p2,[rad,rad,rad],{x:0,y:0,z:0}), [1.0,0.82,0.62], 0.55, 1);
+    beginGlow();
+    for(const r of rings){
+      r.r += dt*(0.55 + mass*0.35);
+      if(r.r > 3.6) r.r = 0.45 + (r.ph*0.1);
+      const w = 0.05 + 0.03*mass;
+      const a = Math.max(0, 0.85 - (r.r/3.6)*0.8) * (0.6 + mass*0.3);
+      drawMesh(annulusMesh(r.r, r.r + w, 64), M4.trs([0,0,0],[1,1,1],{x:0,y:0,z:0}), [0.55,0.85,1.0], 0.5, a);
+    }
+    if(merging > 0 && merging < 1){
+      const a = 1 - merging;
+      drawMesh(annulusMesh(0.2, 0.2 + 0.5*a, 48), M4.trs([0,0,0],[1,1,1],{x:0,y:0,z:0}), [1.0,0.95,0.8], 0.9, 0.9*a);
+    }
+    endGlow();
+  }
+  function card(){
+    cardEl.innerHTML = sceneCard('gw', '<div class="state">'+cur.ui.mass+': '+mass.toFixed(1)+'</div>');
+  }
+  function controls(){
+    controlsEl.innerHTML = '';
+    rangeRow(cur.ui.mass, 0.5, 2.5, mass, 0.1, (v)=>{ mass = v; card(); });
+    btn(cur.ui.merge, ()=>{ merging = 0.001; });
+    btn(cur.ui.spin, (b)=>{ spinOn = !spinOn; b.classList.toggle('on', spinOn); }).classList.add('on');
+    card();
+  }
+  function tap(){}
+  return {init, frame, controls, tap, update(dt){ if(spinOn) CAM.yaw += dt*0.1; }, cam:{yaw:0.5,pitch:0.5,dist:7.6,target:[0,0,0]} };
+})();
+
+/* ===== ١١) النجم النيوتروني ===== */
+const nsScene = (function(){
+  let t = 0, rate = 1, flash = 0, spinOn = true, glow = null, pulseGlow = null;
+  function init(){ t = 0; flash = 0; if(!glow) glow = makePoints([[0,0,0,0.8,0.92,1,6]]); if(!pulseGlow) pulseGlow = makePoints(new Array(7*200).fill(0)); }
+  function frame(dt){
+    t += dt;
+    if(flash > 0) flash = Math.max(0, flash - dt*0.9);
+    const r = 0.5 + flash*0.06;
+    gl.useProgram(PM.p);
+    drawMesh(sphereMesh(28,20), M4.trs([0,0,0],[r,r,r],{x:0,y:t*rate*1.2,z:0}), [0.72,0.84,1.0], 0.40, 1);
+    const tilt = {x:0.55, y:t*rate*3.0, z:0};
+    const d = xf(M4.trs([0,0,0],[1,1,1],tilt), [0,1,0]);
+    const L = 2.4 + flash*1.2;
+    beginGlow();
+    for(const k of [-0.09, 0, 0.09]){
+      const o1 = [d[1]*k, -d[0]*k, 0], o2 = [0, d[2]*k, -d[1]*k];
+      drawSeg(segBetweenY([d[0]*0.55+o1[0], d[1]*0.55+o1[1], d[2]*0.55+o1[2]], [d[0]*L+o2[0], d[1]*L+o2[1], d[2]*L+o2[2]]), [1.0,0.9,0.55], k===0?0.9:0.45);
+      drawSeg(segBetweenY([-d[0]*0.55+o1[0], -d[1]*0.55+o1[1], -d[2]*0.55+o1[2]], [-d[0]*L+o2[0], -d[1]*L+o2[1], -d[2]*L+o2[2]]), [1.0,0.9,0.55], k===0?0.9:0.45);
+    }
+    drawSeg(M4.trs([0,-1.7,0],[1,3.4,1],{x:0,y:0,z:0}), [0.45,0.65,1.0], 0.45);
+    updatePoints(glow, [[0,0,0, 0.8,0.92,1, 5 + flash*6]]);
+    drawPoints(glow, 1);
+    if(flash > 0.02){
+      const arr = [];
+      for(let i=0;i<90;i++){
+        const a1=i/90*Math.PI*2, a2=(i+1)/90*Math.PI*2, rr = 0.6 + (1-flash)*2.2;
+        arr.push(Math.cos(a1)*rr, 0, Math.sin(a1)*rr, 0.7,0.9,1, 0.9);
+        arr.push(Math.cos(a2)*rr, 0, Math.sin(a2)*rr, 0.7,0.9,1, 0.9);
+      }
+      updatePoints(pulseGlow, arr); drawPoints(pulseGlow, 1);
+    }
+    endGlow();
+  }
+  function card(){
+    cardEl.innerHTML = sceneCard('ns', '<div class="state">'+cur.ui.spinRate+': '+rate.toFixed(1)+'×</div>');
+  }
+  function controls(){
+    controlsEl.innerHTML = '';
+    rangeRow(cur.ui.spinRate, 0.4, 3, rate, 0.1, (v)=>{ rate = v; card(); });
+    btn(cur.ui.pulse, ()=>{ flash = 1; });
+    btn(cur.ui.spin, (b)=>{ spinOn = !spinOn; b.classList.toggle('on', spinOn); }).classList.add('on');
+    card();
+  }
+  function tap(){}
+  return {init, frame, controls, tap, update(dt){ if(spinOn) CAM.yaw += dt*0.09; }, cam:{yaw:0.6,pitch:0.42,dist:6.6,target:[0,0,0]} };
+})();
+
+const ORDER = [['atom',atomScene],['solar',solarScene],['cell',cellScene],['quantum',quantumScene],['blackhole',blackholeScene],['bigbang',bigbangScene],['dna',dnaScene],['gw',gwScene],['ns',nsScene],['parallel',parallelScene],['dims',dimsScene]];
 const SCENES = {}; ORDER.forEach(o=>{ SCENES[o[0]] = o[1]; });
 let SCN = null, curName = 'atom';
 function buildTabs(){
@@ -1842,12 +2043,21 @@ function setLang(code){
   document.getElementById('hSub').textContent = cur.ui.sub;
   document.getElementById('hint').textContent = cur.ui.hint;
   document.getElementById('footFree').textContent = cur.ui.free;
+  const stEl = document.getElementById('stats');
+  if(stEl) stEl.innerHTML = '<span><b>'+ORDER.length+'</b> '+cur.ui.statModels+'</span>'
+    + '<span><b>'+Object.keys(I18N).length+'</b> '+cur.ui.statLangs+'</span>'
+    + '<span>'+cur.ui.free+'</span>';
   buildLangs(); buildTabs();
   if(SCN) SCN.controls();
   setLabels([]);
 }
 function setScene(name){
   if(!SCENES[name]) return;
+  const stEl = document.getElementById('stage'), cdEl = document.getElementById('card');
+  if(stEl && cdEl && curName !== name){
+    stEl.classList.add('sw'); cdEl.classList.add('sw');
+    setTimeout(()=>{ stEl.classList.remove('sw'); cdEl.classList.remove('sw'); }, 70);
+  }
   curName = name; SCN = SCENES[name];
   CAM.yaw = SCN.cam.yaw; CAM.pitch = SCN.cam.pitch; CAM.dist = SCN.cam.dist; CAM.target = SCN.cam.target.slice();
   setBadge('');
@@ -1889,9 +2099,197 @@ I18N.ru.st=(e,p)=> e===p ? ('Нейтральный атом: '+e+' электр
 I18N.zh.st=(e,p)=> e===p ? ('中性原子：'+e+' 个电子 = '+p+' 个质子，净电荷为零。') : (e<p ? ('正离子：失去 '+(p-e)+' 个电子，电荷 +'+(p-e)+'。') : ('负离子：得到 '+(e-p)+' 个电子，电荷 −'+(e-p)+'。'));
 I18N.fr.st=(e,p)=> e===p ? ('Atome neutre : '+e+' électrons = '+p+' protons, charge nulle.') : (e<p ? ('Ion positif : '+(p-e)+' électron(s) perdu(s), charge +'+(p-e)+'.') : ('Ion négatif : '+(e-p)+' électron(s) gagné(s), charge −'+(e-p)+'.'));
 I18N.es.st=(e,p)=> e===p ? ('Átomo neutro: '+e+' electrones = '+p+' protones, carga cero.') : (e<p ? ('Ion positivo: perdió '+(p-e)+' electrón(es), carga +'+(p-e)+'.') : ('Ion negativo: ganó '+(e-p)+' electrón(es), carga −'+(e-p)+'.'));
+
+/* ===== إضافات v3: مجسمات الخلية وموجات الجاذبية والنجم النيوتروني ===== */
+(function(){
+  const A = {
+ar:{ ui:{divide:'انقسام الخلية',undivide:'رجّع خلية واحدة',
+    cellOne:'خلية واحدة: النواة في النص والميتوكوندريا حوالينها.',
+    cellTwo:'الخلية اتقسمت لخليتين متطابقتين (ميتوزي).',
+    merge:'دمج النجمين', spinRate:'سرعة الدوران', pulse:'نبضة',
+    statModels:'مجسم تفاعلي', statLangs:'لغات'},
+  tab:{cell:'الخلية', gw:'موجات الجاذبية', ns:'النجم النيوتروني'},
+  sc:{
+    cell:{title:'الخلية: وحدة بناء الكائن الحي',
+      idea:'الخلية أصغر وحدة بتحمل خصائص الحياة، وكل خلية محاطة بغشاء بيفصلها عن الوسط حوالينها.',
+      d1:'النواة فيها المادة الوراثية DNA، وهي مركز التحكم في أنشطة الخلية.',
+      d2:'الميتوكوندريا محطة الطاقة: بتحول الغذاء لطاقة قابلة للاستخدام (ATP).',
+      d3:'الانقسام الخلوي (الميتوزي) بيخلي خلية واحدة تبقى خليتين متطابقتين، وده أساس النمو وإصلاح الأنسجة.',
+      q1:'إيه الفرق بين الخلية النباتية والحيوانية؟', a1:'النباتية فيها جدار خلوي وبلاستيدات خضراء، والحيوانية مفيهاش الاتنين.',
+      q2:'كل الخلايا ليها نواة؟', a2:'لأ؛ خلايا الدم الحمراء البالغة مفيهاش نواة، والبكتيريا مادةها الوراثية مش محاطة بغشاء.'},
+    gw:{title:'موجات الجاذبية: تموجات في نسيج المكان والزمان',
+      idea:'لما كتلتين ضخمتين بيلفوا حوالين بعض بسرعة، بيعملوا تموجات في المكان والزمان بتنتشر بسرعة الضوء.',
+      d1:'أول رصد مباشر كان سنة 2015 من اندماج ثقبين أسودين، وأعلن عنه سنة 2016.',
+      d2:'الموجة بتشد المكان في اتجاه وتضغطه في الاتجاه المتعامد، والتغير أصغر من قطر البروتون.',
+      d3:'النجوم النيوترونية والثقوب السوداء أقوى المصادر، وأجهزة الليزر المتداخل (LIGO) هي اللي بتقيسها.',
+      q1:'دي حقيقة ولا نظرية؟', a1:'حقيقة مقاسة تجريبيًا ومؤكدة، مش فكرة مقترحة زي الأكوان الموازية.',
+      q2:'ليه الأجهزة لازم تكون ضخمة؟', a2:'لأن التغير في الطول ضئيل جدًا، فلازم مسافة كيلومترات وأجهزة حساسة جدًا.'},
+    ns:{title:'النجم النيوتروني: أكثف جسم معروف بعد الثقب الأسود',
+      idea:'لما نجم ضخم ينفجر (سوبرنوفا)، ممكن تسيب وراها نواة مضغوطة كلها نيوترونات: النجم النيوتروني.',
+      d1:'ملعقة صغيرة منه وزنها مليارات الأطنان؛ النجم كله في كرة قطرها حوالي 20 كيلومتر.',
+      d2:'بيلف بسرعة كبيرة جدًا (مئات اللفات في الثانية)، وبيطلق حزم إشعاع من قطبيه.',
+      d3:'لما الحزمة تبقى في اتجاه الأرض بنشوف نبضات منتظمة، وبنسميه وقتها بولسار.',
+      q1:'ليه بيضيء وهو نيوترونات؟', a1:'النيوترونات نفسها مش بتنوّر؛ الحرارة والمجال المغناطيسي القوي بيخلوا الجسيمات المشحونة تطلق إشعاع.',
+      q2:'ممكن يبقى ثقب أسود؟', a2:'لو الكتلة عدّت حد معين بينهار لثقب أسود، ولو أقل بيفضل نجم نيوتروني.'}
+  }},
+en:{ ui:{divide:'Divide the cell',undivide:'Back to one cell',
+    cellOne:'One cell: the nucleus in the middle with mitochondria around it.',
+    cellTwo:'The cell has split into two identical cells (mitosis).',
+    merge:'Merge the two stars', spinRate:'Spin rate', pulse:'Pulse',
+    statModels:'interactive models', statLangs:'languages'},
+  tab:{cell:'Cell', gw:'Gravitational waves', ns:'Neutron star'},
+  sc:{
+    cell:{title:'The cell: the building unit of a living thing',
+      idea:'The cell is the smallest unit that carries the properties of life, and every cell is wrapped in a membrane that separates it from its surroundings.',
+      d1:'The nucleus holds the DNA and controls the activity of the cell.',
+      d2:'Mitochondria are the power stations: they turn food into usable energy (ATP).',
+      d3:'Cell division (mitosis) turns one cell into two identical cells; it is how the body grows and repairs tissue.',
+      q1:'What is the difference between a plant cell and an animal cell?', a1:'Plant cells have a cell wall and chloroplasts; animal cells have neither.',
+      q2:'Do all cells have a nucleus?', a2:'No. Mature red blood cells have none, and bacteria keep their DNA without a nuclear membrane.'},
+    gw:{title:'Gravitational waves: ripples in space and time',
+      idea:'When two very heavy masses orbit each other fast, they send ripples through space and time that travel at the speed of light.',
+      d1:'The first direct detection was in 2015, from two merging black holes, announced in 2016.',
+      d2:'A passing wave stretches space in one direction and squeezes it in the other; the change is far smaller than a proton.',
+      d3:'Neutron stars and black holes are the strongest sources; LIGO measures them with laser interferometers.',
+      q1:'Is this a fact or a theory?', a1:'A measured fact confirmed by experiment, unlike proposed ideas such as parallel universes.',
+      q2:'Why do the detectors have to be huge?', a2:'Because the change in length is tiny, so the arms must be kilometres long and extremely sensitive.'},
+    ns:{title:'Neutron star: the densest object known after a black hole',
+      idea:'When a massive star explodes as a supernova, the crushed core can be left behind as a neutron star.',
+      d1:'A teaspoon of it weighs billions of tonnes; the whole star fits in a ball about 20 km across.',
+      d2:'It spins extremely fast, up to hundreds of turns per second, and fires beams of radiation from its poles.',
+      d3:'When a beam points at Earth we see regular pulses, and we call it a pulsar.',
+      q1:'Why does it shine if it is made of neutrons?', a1:'The neutrons do not shine; its heat and huge magnetic field make charged particles radiate.',
+      q2:'Can it become a black hole?', a2:'If its mass passes a limit it collapses into a black hole; below that it stays a neutron star.'}
+  }},
+ru:{ ui:{divide:'Разделить клетку',undivide:'Вернуть одну клетку',
+    cellOne:'Одна клетка: ядро в центре, митохондрии вокруг.',
+    cellTwo:'Клетка разделилась на две одинаковые (митоз).',
+    merge:'Слить две звезды', spinRate:'Скорость вращения', pulse:'Импульс',
+    statModels:'интерактивных моделей', statLangs:'языков'},
+  tab:{cell:'Клетка', gw:'Гравитационные волны', ns:'Нейтронная звезда'},
+  sc:{
+    cell:{title:'Клетка: единица строения живого',
+      idea:'Клетка — наименьшая единица, обладающая свойствами жизни; каждая клетка окружена мембраной, отделяющей её от среды.',
+      d1:'В ядре хранится ДНК, и оно управляет работой клетки.',
+      d2:'Митохондрии — энергетические станции: они превращают питательные вещества в доступную энергию (АТФ).',
+      d3:'Деление клетки (митоз) превращает одну клетку в две одинаковые — так организм растёт и восстанавливает ткани.',
+      q1:'Чем отличается растительная клетка от животной?', a1:'У растительной есть клеточная стенка и хлоропласты, у животной их нет.',
+      q2:'У всех ли клеток есть ядро?', a2:'Нет. Зрелые эритроциты ядра не имеют, а у бактерий ДНК не окружена мембраной.'},
+    gw:{title:'Гравитационные волны: рябь пространства-времени',
+      idea:'Когда две очень массивные массы быстро обращаются друг вокруг друга, они создают волны пространства-времени, идущие со скоростью света.',
+      d1:'Первое прямое обнаружение — 2015 год, слияние двух чёрных дыр; объявлено в 2016 году.',
+      d2:'Волна растягивает пространство в одном направлении и сжимает в другом; изменение меньше протона.',
+      d3:'Сильнейшие источники — нейтронные звёзды и чёрные дыры; их измеряют лазерными интерферометрами LIGO.',
+      q1:'Это факт или теория?', a1:'Измеренный факт, подтверждённый экспериментом, в отличие от гипотез вроде параллельных вселенных.',
+      q2:'Почему детекторы такие большие?', a2:'Изменение длины ничтожно мало, поэтому плечи должны быть километровыми и очень чувствительными.'},
+    ns:{title:'Нейтронная звезда: самый плотный объект после чёрной дыры',
+      idea:'Когда массивная звезда взрывается как сверхновая, от сжатого ядра может остаться нейтронная звезда.',
+      d1:'Чайная ложка её вещества весит миллиарды тонн; вся звезда — шар около 20 км в диаметре.',
+      d2:'Она вращается очень быстро, до сотен оборотов в секунду, и выбрасывает пучки излучения от полюсов.',
+      d3:'Когда пучок направлен на Землю, мы видим регулярные импульсы и называем объект пульсаром.',
+      q1:'Почему она светит, если состоит из нейтронов?', a1:'Светятся не нейтроны: жара и сильное магнитное поле заставляют заряженные частицы излучать.',
+      q2:'Может ли она стать чёрной дырой?', a2:'Если масса превысит предел, она сколлапсирует в чёрную дыру; ниже предела остаётся нейтронной звездой.'}
+  }},
+zh:{ ui:{divide:'细胞分裂',undivide:'回到一个细胞',
+    cellOne:'一个细胞：中央是细胞核，周围是线粒体。',
+    cellTwo:'细胞分裂成两个相同的细胞（有丝分裂）。',
+    merge:'两颗星并合', spinRate:'自转速度', pulse:'脉冲',
+    statModels:'个互动模型', statLangs:'种语言'},
+  tab:{cell:'细胞', gw:'引力波', ns:'中子星'},
+  sc:{
+    cell:{title:'细胞：生命的基本单位',
+      idea:'细胞是能表现生命特征的最小单位，每个细胞都有细胞膜把它与外界分开。',
+      d1:'细胞核里有 DNA，并控制细胞的全部活动。',
+      d2:'线粒体是能量工厂：把营养物质转成可用的能量（ATP）。',
+      d3:'细胞分裂（有丝分裂）把一个细胞变成两个相同的细胞，是生长和修复的基础。',
+      q1:'植物细胞和动物细胞有什么区别？', a1:'植物细胞有细胞壁和叶绿体，动物细胞没有。',
+      q2:'所有细胞都有细胞核吗？', a2:'不是。成熟的红细胞没有细胞核，细菌的 DNA 外面也没有核膜。'},
+    gw:{title:'引力波：时空的涟漪',
+      idea:'两个质量很大的天体快速互绕时，会在时空里激起涟漪，以光速向外传播。',
+      d1:'2015 年首次直接探测到，来自两个黑洞并合，2016 年公布。',
+      d2:'波经过时一个方向被拉伸、另一方向被压缩，变化比质子还小。',
+      d3:'最强源是中子星和黑洞；LIGO 用激光干涉仪测量它们。',
+      q1:'这是事实还是理论？', a1:'是被实验证实的测量事实，不同于平行宇宙这类假设。',
+      q2:'为什么探测器要这么大？', a2:'因为长度变化极小，臂长要几公里并且极其灵敏。'},
+    ns:{title:'中子星：黑洞之外最致密的天体',
+      idea:'大质量恒星以超新星爆发结束时，被压扁的核心可能留下中子星。',
+      d1:'一茶匙它的物质重达数十亿吨；整颗星只有约 20 公里直径。',
+      d2:'它转得极快，每秒可达数百圈，并从两极射出辐射束。',
+      d3:'当辐射束扫过地球，我们收到规律的脉冲，称为脉冲星。',
+      q1:'由中子组成为什么会发光？', a1:'中子本身不发光，是高温和强磁场让带电粒子发出辐射。',
+      q2:'它会变成黑洞吗？', a2:'质量超过极限就会坍缩成黑洞，低于极限则保持中子星。'}
+  }},
+fr:{ ui:{divide:'Diviser la cellule',undivide:'Revenir à une cellule',
+    cellOne:'Une cellule : le noyau au centre, les mitochondries autour.',
+    cellTwo:'La cellule s’est divisée en deux cellules identiques (mitose).',
+    merge:'Fusionner les deux étoiles', spinRate:'Vitesse de rotation', pulse:'Impulsion',
+    statModels:'modèles interactifs', statLangs:'langues'},
+  tab:{cell:'Cellule', gw:'Ondes gravitationnelles', ns:'Étoile à neutrons'},
+  sc:{
+    cell:{title:'La cellule : l’unité de base du vivant',
+      idea:'La cellule est la plus petite unité qui porte les propriétés de la vie, et chaque cellule est entourée d’une membrane qui la sépare du milieu.',
+      d1:'Le noyau contient l’ADN et contrôle l’activité de la cellule.',
+      d2:'Les mitochondries sont les centrales : elles transforment les aliments en énergie utilisable (ATP).',
+      d3:'La division cellulaire (mitose) transforme une cellule en deux cellules identiques : c’est ainsi que l’organisme grandit et répare ses tissus.',
+      q1:'Quelle différence entre une cellule végétale et animale ?', a1:'La végétale a une paroi et des chloroplastes, l’animale n’en a pas.',
+      q2:'Toutes les cellules ont-elles un noyau ?', a2:'Non : les globules rouges matures n’en ont pas, et l’ADN des bactéries n’est pas entouré d’une membrane.'},
+    gw:{title:'Les ondes gravitationnelles : des rides dans l’espace-temps',
+      idea:'Quand deux masses très lourdes tournent vite l’une autour de l’autre, elles créent des rides dans l’espace-temps qui voyagent à la vitesse de la lumière.',
+      d1:'La première détection directe date de 2015, lors de la fusion de deux trous noirs, annoncée en 2016.',
+      d2:'L’onde étire l’espace dans une direction et le comprime dans l’autre ; la variation est plus petite qu’un proton.',
+      d3:'Les étoiles à neutrons et les trous noirs sont les sources les plus fortes ; LIGO les mesure avec des interféromètres laser.',
+      q1:'Fait ou théorie ?', a1:'Un fait mesuré et confirmé par l’expérience, contrairement aux idées proposées comme les univers parallèles.',
+      q2:'Pourquoi des détecteurs si grands ?', a2:'La variation de longueur est infime : les bras doivent mesurer des kilomètres et être extrêmement sensibles.'},
+    ns:{title:'L’étoile à neutrons : l’objet le plus dense après un trou noir',
+      idea:'Quand une étoile massive explose en supernova, le cœur écrasé peut rester sous forme d’étoile à neutrons.',
+      d1:'Une cuillère de sa matière pèse des milliards de tonnes ; l’étoile entière tient dans 20 km de diamètre.',
+      d2:'Elle tourne très vite, jusqu’à des centaines de tours par seconde, et émet des faisceaux depuis ses pôles.',
+      d3:'Quand un faisceau pointe vers la Terre, on voit des impulsions régulières : c’est un pulsar.',
+      q1:'Pourquoi brille-t-elle si elle est faite de neutrons ?', a1:'Les neutrons ne brillent pas : la chaleur et le champ magnétique intense font rayonner les particules chargées.',
+      q2:'Peut-elle devenir un trou noir ?', a2:'Au-delà d’une masse limite elle s’effondre en trou noir ; en dessous elle reste une étoile à neutrons.'}
+  }},
+es:{ ui:{divide:'Dividir la célula',undivide:'Volver a una célula',
+    cellOne:'Una célula: el núcleo en el centro y las mitocondrias alrededor.',
+    cellTwo:'La célula se ha dividido en dos células idénticas (mitosis).',
+    merge:'Fusionar las dos estrellas', spinRate:'Velocidad de giro', pulse:'Pulso',
+    statModels:'modelos interactivos', statLangs:'idiomas'},
+  tab:{cell:'Célula', gw:'Ondas gravitacionales', ns:'Estrella de neutrones'},
+  sc:{
+    cell:{title:'La célula: la unidad básica de la vida',
+      idea:'La célula es la unidad más pequeña que tiene las propiedades de la vida, y cada célula está rodeada por una membrana que la separa del medio.',
+      d1:'El núcleo guarda el ADN y controla la actividad de la célula.',
+      d2:'Las mitocondrias son las centrales: convierten el alimento en energía utilizable (ATP).',
+      d3:'La división celular (mitosis) convierte una célula en dos idénticas; así crece el cuerpo y repara sus tejidos.',
+      q1:'¿Cuál es la diferencia entre célula vegetal y animal?', a1:'La vegetal tiene pared celular y cloroplastos; la animal no tiene ninguno.',
+      q2:'¿Todas las células tienen núcleo?', a2:'No: los glóbulos rojos maduros no lo tienen, y el ADN de las bacterias no está rodeado por membrana.'},
+    gw:{title:'Ondas gravitacionales: ondas en el espacio-tiempo',
+      idea:'Cuando dos masas muy grandes giran rápido una alrededor de otra, producen ondas en el espacio-tiempo que viajan a la velocidad de la luz.',
+      d1:'La primera detección directa fue en 2015, de dos agujeros negros que se fusionaban, y se anunció en 2016.',
+      d2:'La onda estira el espacio en una dirección y lo comprime en la otra; el cambio es menor que un protón.',
+      d3:'Las estrellas de neutrones y los agujeros negros son las fuentes más fuertes; LIGO las mide con interferómetros láser.',
+      q1:'¿Es un hecho o una teoría?', a1:'Un hecho medido y confirmado por experimentos, a diferencia de ideas propuestas como los universos paralelos.',
+      q2:'¿Por qué los detectores son tan grandes?', a2:'Porque el cambio de longitud es diminuto: los brazos deben medir kilómetros y ser muy sensibles.'},
+    ns:{title:'Estrella de neutrones: lo más denso tras un agujero negro',
+      idea:'Cuando una estrella masiva explota como supernova, el núcleo aplastado puede quedar como estrella de neutrones.',
+      d1:'Una cucharadita de su materia pesa miles de millones de toneladas; la estrella entera cabe en unos 20 km.',
+      d2:'Gira muy rápido, hasta cientos de vueltas por segundo, y lanza haces de radiación desde sus polos.',
+      d3:'Cuando un haz apunta a la Tierra vemos pulsos regulares y lo llamamos púlsar.',
+      q1:'¿Por qué brilla si son neutrones?', a1:'Los neutrones no brillan: el calor y el campo magnético enorme hacen radiar a las partículas cargadas.',
+      q2:'¿Puede volverse un agujero negro?', a2:'Si supera un límite de masa colapsa en agujero negro; por debajo sigue siendo estrella de neutrones.'}
+  }}
+  };
+  for(const k in A){
+    if(!I18N[k]) continue;
+    Object.assign(I18N[k].ui, A[k].ui);
+    Object.assign(I18N[k].tab, A[k].tab);
+    Object.assign(I18N[k].sc, A[k].sc);
+  }
+})();
+
 try{
   resize();
   buildLangs();
+  setLang(LANG);
   setScene('atom');
   requestAnimationFrame(loop);
 }catch(err){
@@ -1899,4 +2297,4 @@ try{
 }
 </script>
 </body>
-    </html>
+  </html>
