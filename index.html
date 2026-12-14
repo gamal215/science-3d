@@ -735,7 +735,8 @@ const solarScene = (function(){
     }
     endGlow();
     const lab = [], placed = [];
-    for(let i=P.length-1;i>=0;i--){
+    const order = [7,6,5,4,2,3,1,0]; // الأرض والمشتري وزحل الأولوية في الظهور
+    for(const i of order){
       const sp = project(planetPos(i));
       if(!sp || sp.x < 10 || sp.x > stage.clientWidth-10 || sp.y < 12 || sp.y > stage.clientHeight-12) continue;
       const lx = Math.min(stage.clientWidth - 42, Math.max(42, sp.x));
