@@ -72,19 +72,21 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 /* ===== طباعة / PDF ===== */
 .printonly{display:none}
 #booklet{display:none}
-.bksec{page-break-after:always;break-after:page}
-.bksec:last-child{page-break-after:auto;break-after:auto}
-.bkidx{page-break-after:always;break-after:page}
+.bkpage{position:relative;min-height:249mm;padding-bottom:12mm;page-break-after:always;break-after:page;box-sizing:border-box}
+.bkpage:last-child{page-break-after:auto;break-after:auto}
+.bkhead{font-size:8.5pt;color:#666;border-bottom:1px solid #ccc;padding-bottom:2px;margin-bottom:6px}
+.bkpn{position:absolute;bottom:0;inset-inline-start:0;inset-inline-end:0;text-align:center;font-size:8.5pt;color:#666;border-top:1px solid #ddd;padding-top:2px}
 .bkidx h2{font-size:18pt;margin:0 0 10px}
-.bkidx ol{margin:0;padding-inline-start:22px}
-.bkidx li{font-size:11pt;line-height:1.9}
-.bksec h2{font-size:16pt;margin:0 0 6px}
-.bksec .lead{font-size:11.5pt;line-height:1.75;margin:0 0 10px}
-.bksec h3{font-size:11.5pt;margin:12px 0 4px}
-.bksec ul{margin:0;padding-inline-start:20px}
-.bksec li{font-size:10.5pt;line-height:1.7}
-.bksec .qa b{font-size:10.8pt}
-.bksec .qa p{font-size:10.5pt;margin:2px 0 8px}
+.bkidx .bki{font-size:11pt;line-height:1.95}
+.bkidx .bki .n{display:inline-block;min-width:20px;font-variant-numeric:tabular-nums;color:#555}
+.bksec+.bksec{margin-top:9px;border-top:1px dashed #ccc;padding-top:8px}
+.bksec h2{font-size:13.5pt;margin:0 0 4px}
+.bksec .lead{font-size:10.2pt;line-height:1.6;margin:0 0 6px}
+.bksec h3{font-size:10.5pt;margin:7px 0 2px}
+.bksec ul{margin:0;padding-inline-start:18px}
+.bksec li{font-size:9.4pt;line-height:1.55}
+.bksec .qa b{font-size:9.6pt}
+.bksec .qa p{font-size:9.4pt;margin:1px 0 5px}
 .bksec .spec{border:1px solid #a00;color:#900;padding:4px 8px;border-radius:6px;font-size:9.5pt;display:inline-block;margin-bottom:6px}
 .bksec .src a{color:#0645ad;font-size:9.5pt}
 .bkfoot{display:none}
@@ -109,7 +111,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   .card a{color:#0645ad!important;text-decoration:underline}
   body.book header,body.book .langs,body.book .tabs,body.book .views,body.book .stage,body.book .controls,body.book #card,body.book footer{display:none!important}
   body.book #booklet{display:block!important;color:#111!important;background:#fff!important}
-  body.book .bkfoot{display:block!important;position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:8.5pt;color:#666;border-top:1px solid #ccc;padding-top:3px}
+  body.book #booklet{position:static!important;left:auto!important;width:auto!important}
+  @page{size:A4;margin:12mm}
   footer{display:block!important;color:#333!important;border-top:1px solid #999;margin-top:14px;padding-top:6px;font-size:9.5pt}
   footer span{display:inline!important;color:#333!important;opacity:1!important;border:0!important;margin:0!important;padding:0!important}
 }
@@ -267,7 +270,7 @@ details.src a{color:#8fd8ff;text-decoration:none;border-bottom:1px dotted rgba(1
   <div class="controls" id="controls"></div>
   <section id="card"></section>
 
-  <footer><span id="footFree">مجاني للطلاب والمدرسين </span> · <span class="sig">© جمال أيمن ٢٠٢٦</span></footer>
+  <footer><span id="footFree">مجاني للطلاب والمدرسين </span> · <span class="sig">© جمال أيمن 2026</span></footer>
 </div>
 <script>
 "use strict";
@@ -2870,37 +2873,53 @@ function setLang(code){
 function sceneData(id){
   return (cur.sc && cur.sc[id]) || (I18N.ar.sc && I18N.ar.sc[id]) || {};
 }
+function bkSection(id){
+  const d = sceneData(id), site = cur.ui.title.replace(/<[^>]+>/g, '');
+  let h = '<div class="bksec">';
+  h += '<div class="bkhead">' + site + ' · © جمال أيمن 2026</div>';
+  if(d.spec) h += '<div class="spec">' + cur.ui.spec + '</div>';
+  h += '<h2>' + (d.title || cur.tab[id] || id) + '</h2>';
+  h += '<p class="lead">' + (d.idea || '') + '</p>';
+  const ds = [1,2,3].map(function(i){ return d['d'+i]; }).filter(Boolean);
+  if(ds.length){ h += '<h3>' + cur.ui.details + '</h3><ul>' + ds.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
+  const qa = [1,2].map(function(i){ return d['q'+i] ? '<div class="qa"><b>' + d['q'+i] + '</b><p>' + d['a'+i] + '</p></div>' : ''; }).filter(Boolean);
+  if(qa.length){ h += '<h3>' + cur.ui.faq + '</h3>' + qa.join(''); }
+  const sr = SRC[id];
+  if(sr && sr.length){ h += '<h3>' + cur.ui.sources + '</h3><ul class="src">' + sr.map(function(x){ return '<li><a href="' + x[1] + '">' + x[0] + '</a></li>'; }).join('') + '</ul>'; }
+  return h + '</div>';
+}
 function buildBooklet(){
   const box = document.getElementById('booklet');
   const site = cur.ui.title.replace(/<[^>]+>/g, '');
-  let h = '<div class="bkidx"><div style="font-size:12pt;border-bottom:1px solid #999;padding-bottom:6px;margin-bottom:12px">'
-    + site + ' · ' + cur.ui.free + ' · © جمال أيمن ٢٠٢٦</div><h2>' + (cur.ui.booklet || cur.ui.compare || '') + '</h2><ol>';
-  ORDER.forEach(function(o){ h += '<li>' + ((sceneData(o[0]).title) || cur.tab[o[0]] || o[0]) + '</li>'; });
-  h += '</ol></div>';
-  ORDER.forEach(function(o){
-    const id = o[0], d = sceneData(id);
-    h += '<div class="bksec">';
-    h += '<div style="font-size:9.5pt;color:#666;border-bottom:1px solid #ccc;padding-bottom:4px;margin-bottom:8px">' + site + ' · © جمال أيمن ٢٠٢٦</div>';
-    if(d.spec) h += '<div class="spec">' + cur.ui.spec + '</div>';
-    h += '<h2>' + (d.title || cur.tab[id] || id) + '</h2>';
-    h += '<p class="lead">' + (d.idea || '') + '</p>';
-    const ds = [1,2,3].map(function(i){ return d['d'+i]; }).filter(Boolean);
-    if(ds.length){ h += '<h3>' + cur.ui.details + '</h3><ul>' + ds.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
-    const qa = [1,2].map(function(i){ return d['q'+i] ? '<div class="qa"><b>' + d['q'+i] + '</b><p>' + d['a'+i] + '</p></div>' : ''; }).filter(Boolean);
-    if(qa.length){ h += '<h3>' + cur.ui.faq + '</h3>' + qa.join(''); }
-    const sr = SRC[id];
-    if(sr && sr.length){ h += '<h3>' + cur.ui.sources + '</h3><ul class="src">' + sr.map(function(x){ return '<li><a href="' + x[1] + '">' + x[0] + '</a></li>'; }).join('') + '</ul>'; }
-    h += '</div>';
+  // قياس الأقسام على عرض الصفحة المطبوع
+  box.style.cssText = 'display:block;position:absolute;left:-10000px;top:0;width:186mm';
+  let idx = '<div class="bkidx"><div class="bkhead">' + site + ' · ' + cur.ui.free + ' · © جمال أيمن 2026</div>'
+    + '<h2>' + (cur.ui.booklet || '') + '</h2>';
+  ORDER.forEach(function(o, i){
+    idx += '<div class="bki"><span class="n">' + (i+1) + '.</span> ' + (sceneData(o[0]).title || cur.tab[o[0]] || o[0]) + '</div>';
   });
-  box.innerHTML = h;
-  return box;
+  idx += '</div>';
+  box.innerHTML = idx + ORDER.map(function(o){ return bkSection(o[0]); }).join('');
+  const avail = 250 * 3.7795; // 250mm بارتفاع فعلي داخل الهامش
+  const blocks = [box.querySelector('.bkidx')].concat([].slice.call(box.querySelectorAll('.bksec')));
+  const pages = []; let cur2 = null, used = 0;
+  blocks.forEach(function(b){
+    const h = b.getBoundingClientRect().height;
+    const mustOwn = b.classList.contains('bkidx');
+    if(!cur2 || used + h > avail || mustOwn){ cur2 = []; pages.push(cur2); used = 0; }
+    cur2.push(b.outerHTML); used += h;
+  });
+  let out = '';
+  pages.forEach(function(list, i){
+    out += '<div class="bkpage">' + list.join('')
+      + '<div class="bkpn">' + (i+1) + ' / ' + pages.length + '</div></div>';
+  });
+  box.innerHTML = out;
+  box.style.cssText = '';
+  return {pages: pages.length, sections: ORDER.length};
 }
 function doBooklet(){
-  const box = buildBooklet();
-  const foot = document.createElement('div');
-  foot.className = 'bkfoot';
-  foot.textContent = '© جمال أيمن ٢٠٢٦';
-  box.appendChild(foot);
+  const info = buildBooklet();
   document.body.classList.add('book');
   const done = function(){ document.body.classList.remove('book'); window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
@@ -2909,7 +2928,7 @@ function doBooklet(){
 function doPrint(){
   const ph = document.getElementById('printHead');
   const h = document.querySelector('#card h2');
-  if(ph) ph.textContent = cur.ui.title.replace(/<[^>]+>/g, '') + ' · ' + (h ? h.textContent : '') + ' · © جمال أيمن ٢٠٢٦';
+  if(ph) ph.textContent = cur.ui.title.replace(/<[^>]+>/g, '') + ' · ' + (h ? h.textContent : '') + ' · © جمال أيمن 2026';
   const ds = [...document.querySelectorAll('#card details')];
   const was = ds.map(d=>d.open);
   ds.forEach(d=>d.open = true);
