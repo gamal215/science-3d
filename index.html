@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080b12">
-<title>مجسمات علمية ٣دي — الذرة والمجموعة الشمسية وعالم الكم</title>
+<title>مجسمات علمية 3دي — الذرة والمجموعة الشمسية وعالم الكم</title>
 <meta name="description" content="مجسمات علمية ثلاثية الأبعاد بالعربي: الذرة ومكوناتها والأيون، المجموعة الشمسية والكواكب، وعالم الكم — لفّ المجسم بإيدك واقرأ الشرح.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='9' fill='%23ff7a59'/%3E%3Cellipse cx='32' cy='32' rx='27' ry='12' fill='none' stroke='%235ee0c8' stroke-width='4' transform='rotate(30 32 32)'/%3E%3Ccircle cx='54' cy='19' r='4' fill='%235ee0c8'/%3E%3C/svg%3E">
 <style>
@@ -71,6 +71,23 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .cell b,.state,#cmp .cv{direction:ltr;display:inline-block}
 /* ===== طباعة / PDF ===== */
 .printonly{display:none}
+#booklet{display:none}
+.bksec{page-break-after:always;break-after:page}
+.bksec:last-child{page-break-after:auto;break-after:auto}
+.bkidx{page-break-after:always;break-after:page}
+.bkidx h2{font-size:18pt;margin:0 0 10px}
+.bkidx ol{margin:0;padding-inline-start:22px}
+.bkidx li{font-size:11pt;line-height:1.9}
+.bksec h2{font-size:16pt;margin:0 0 6px}
+.bksec .lead{font-size:11.5pt;line-height:1.75;margin:0 0 10px}
+.bksec h3{font-size:11.5pt;margin:12px 0 4px}
+.bksec ul{margin:0;padding-inline-start:20px}
+.bksec li{font-size:10.5pt;line-height:1.7}
+.bksec .qa b{font-size:10.8pt}
+.bksec .qa p{font-size:10.5pt;margin:2px 0 8px}
+.bksec .spec{border:1px solid #a00;color:#900;padding:4px 8px;border-radius:6px;font-size:9.5pt;display:inline-block;margin-bottom:6px}
+.bksec .src a{color:#0645ad;font-size:9.5pt}
+.bkfoot{display:none}
 @media print{
   @page{margin:14mm}
   html,body{background:#fff!important;color:#111!important}
@@ -90,6 +107,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   .card .spec{border:1px solid #a00!important;color:#900!important;background:#fff!important}
   .card .note{color:#444!important;font-size:9.5pt}
   .card a{color:#0645ad!important;text-decoration:underline}
+  body.book header,body.book .langs,body.book .tabs,body.book .views,body.book .stage,body.book .controls,body.book #card,body.book footer{display:none!important}
+  body.book #booklet{display:block!important;color:#111!important;background:#fff!important}
+  body.book .bkfoot{display:block!important;position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:8.5pt;color:#666;border-top:1px solid #ccc;padding-top:3px}
   footer{display:block!important;color:#333!important;border-top:1px solid #999;margin-top:14px;padding-top:6px;font-size:9.5pt}
   footer span{display:inline!important;color:#333!important;opacity:1!important;border:0!important;margin:0!important;padding:0!important}
 }
@@ -225,12 +245,13 @@ details.src a{color:#8fd8ff;text-decoration:none;border-bottom:1px dotted rgba(1
 <body>
 <div class="wrap">
   <header>
-    <h1 id="hTitle">مجسمات علمية <b>٣دي</b></h1>
+    <h1 id="hTitle">مجسمات علمية <b>3دي</b></h1>
     <p id="hSub">لفّ المجسم بإيدك، دوس على اللي عايز تعرفه، واقرأ الشرح تحته.</p>
     <div class="stats" id="stats"></div>
   </header>
 
   <div id="printHead" class="printonly"></div>
+  <div id="booklet"></div>
   <div class="langs" id="langs"></div>
   <nav class="tabs" id="tabs"></nav>
   <div class="langs views" id="views"></div>
@@ -254,10 +275,10 @@ details.src a{color:#8fd8ff;text-decoration:none;border-bottom:1px dotted rgba(1
 const I18N = {
 ar:{
   dir:'rtl', name:'العربية',
-  ui:{ title:'مجسمات علمية <b>٣دي</b>', sub:'لفّ المجسم بإيدك، دوس على اللي عايز تعرفه، واقرأ الشرح تحته.',
+  ui:{ title:'مجسمات علمية <b>3دي</b>', sub:'لفّ المجسم بإيدك، دوس على اللي عايز تعرفه، واقرأ الشرح تحته.',
     hint:'اسحب لتدوير المجسم', details:'تفاصيل أكتر', faq:'أسئلة شائعة',
     spec:'نظرية مقترحة — مش مثبتة تجريبيًا', model:'نموذج علمي مثبت',
-    free:'مجاني للطلاب والمدرسين', reset:'إعادة ضبط', play:'تشغيل الحركة', pause:'إيقاف الحركة',
+    free:'مجاني للطلاب والمدرسين', booklet:'كتيّب السلسلة كاملة', reset:'إعادة ضبط', play:'تشغيل الحركة', pause:'إيقاف الحركة',
     faster:'أسرع', slower:'أبطأ', allPlanets:'المجموعة كلها', compare:'مقارنة الأحجام', measure:'قِس الشقّين', measuring:'القياس شغّال',
     wave:'وضع: موجة', particle:'وضع: جسيم', absorb:'امتصاص فوتون', emit:'انبعاث فوتون',
     addE:'ضيف إلكترون (+)', delE:'شيل إلكترون (−)', explode:'فكك النواة', spin:'لف تلقائي',
@@ -340,7 +361,7 @@ en:{
   ui:{ title:'Science <b>3D</b> Models', sub:'Drag the model with your hand, tap what you want to know, and read the explanation below.',
     hint:'Drag to rotate the model', details:'More detail', faq:'Common questions',
     spec:'Proposed theory — not experimentally confirmed', model:'Established science',
-    free:'Free for students and teachers', reset:'Reset', play:'Play motion', pause:'Pause motion',
+    free:'Free for students and teachers', booklet:'Full series booklet', reset:'Reset', play:'Play motion', pause:'Pause motion',
     faster:'Faster', slower:'Slower', allPlanets:'Whole system', compare:'Size comparison', measure:'Measure the slits', measuring:'Measurement on',
     wave:'Mode: wave', particle:'Mode: particle', absorb:'Absorb a photon', emit:'Emit a photon',
     addE:'Add electron (+)', delE:'Remove electron (−)', explode:'Split the nucleus', spin:'Auto-rotate',
@@ -423,7 +444,7 @@ ru:{
   ui:{ title:'Научные <b>3D</b> модели', sub:'Поверните модель рукой, нажмите на то, что интересно, и прочитайте объяснение ниже.',
     hint:'Потяните, чтобы повернуть модель', details:'Подробнее', faq:'Частые вопросы',
     spec:'Гипотеза — экспериментально не подтверждена', model:'Проверенная наука',
-    free:'Бесплатно для учеников и учителей', reset:'Сброс', play:'Запустить движение', pause:'Остановить движение',
+    free:'Бесплатно для учеников и учителей', booklet:'Брошюра всей серии', reset:'Сброс', play:'Запустить движение', pause:'Остановить движение',
     faster:'Быстрее', slower:'Медленнее', allPlanets:'Вся система', compare:'Сравнение размеров', measure:'Измерить щели', measuring:'Измерение включено',
     wave:'Режим: волна', particle:'Режим: частица', absorb:'Поглотить фотон', emit:'Излучить фотон',
     addE:'Добавить электрон (+)', delE:'Убрать электрон (−)', explode:'Разобрать ядро', spin:'Автоповорот',
@@ -506,7 +527,7 @@ zh:{
   ui:{ title:'科学 <b>3D</b> 模型', sub:'用手指拖动模型，点你感兴趣的部分，然后在下面读解释。',
     hint:'拖动可旋转模型', details:'更多细节', faq:'常见问题',
     spec:'假说 — 尚未经实验证实', model:'已被证实的科学',
-    free:'学生和教师免费', reset:'重置', play:'开始运动', pause:'暂停运动',
+    free:'学生和教师免费', booklet:'整册小册子', reset:'重置', play:'开始运动', pause:'暂停运动',
     faster:'更快', slower:'更慢', allPlanets:'整个系统', compare:'大小对比', measure:'测量双缝', measuring:'测量已开启',
     wave:'模式：波', particle:'模式：粒子', absorb:'吸收一个光子', emit:'发射一个光子',
     addE:'增加电子 (+)', delE:'减少电子 (−)', explode:'拆开原子核', spin:'自动旋转',
@@ -589,7 +610,7 @@ fr:{
   ui:{ title:'Modèles scientifiques <b>3D</b>', sub:'Faites tourner le modèle avec la main, touchez ce qui vous intéresse, et lisez l’explication en dessous.',
     hint:'Glissez pour faire tourner le modèle', details:'Plus de détails', faq:'Questions fréquentes',
     spec:'Théorie proposée — non confirmée expérimentalement', model:'Science établie',
-    free:'Gratuit pour les élèves et les enseignants', reset:'Réinitialiser', play:'Lancer le mouvement', pause:'Arrêter le mouvement',
+    free:'Gratuit pour les élèves et les enseignants', booklet:'Livret complet', reset:'Réinitialiser', play:'Lancer le mouvement', pause:'Arrêter le mouvement',
     faster:'Plus vite', slower:'Plus lent', allPlanets:'Tout le système', compare:'Comparer les tailles', measure:'Mesurer les fentes', measuring:'Mesure active',
     wave:'Mode : onde', particle:'Mode : particule', absorb:'Absorber un photon', emit:'Émettre un photon',
     addE:'Ajouter un électron (+)', delE:'Retirer un électron (−)', explode:'Séparer le noyau', spin:'Rotation auto',
@@ -672,7 +693,7 @@ es:{
   ui:{ title:'Modelos científicos <b>3D</b>', sub:'Gira el modelo con la mano, toca lo que quieras saber y lee la explicación debajo.',
     hint:'Arrastra para girar el modelo', details:'Más detalles', faq:'Preguntas frecuentes',
     spec:'Teoría propuesta — no confirmada experimentalmente', model:'Ciencia establecida',
-    free:'Gratis para estudiantes y profesores', reset:'Reiniciar', play:'Iniciar movimiento', pause:'Pausar movimiento',
+    free:'Gratis para estudiantes y profesores', booklet:'Folleto completo', reset:'Reiniciar', play:'Iniciar movimiento', pause:'Pausar movimiento',
     faster:'Más rápido', slower:'Más lento', allPlanets:'Todo el sistema', compare:'Comparar tamaños', measure:'Medir las rendijas', measuring:'Medición activa',
     wave:'Modo: onda', particle:'Modo: partícula', absorb:'Absorber un fotón', emit:'Emitir un fotón',
     addE:'Añadir electrón (+)', delE:'Quitar electrón (−)', explode:'Separar el núcleo', spin:'Giro automático',
@@ -1307,9 +1328,9 @@ function xf(m, p){
 const VIEW = {mode:0, labels:true, cut:false, explode:1};
 let EXPL = 1, EYEDIST = 6;
 const VIEW_I18N = {
-  ar:['مصمت','شفاف','شبكي','اللافتات','مقطع','تفكيك','طباعة'], en:['Solid','Glass','Wire','Labels','Cutaway','Exploded','Print'],
-  ru:['Плотный','Стекло','Сетка','Метки','Разрез','Разнос','Печать'], zh:['实体','透明','线框','标签','剖视','分解','打印'],
-  fr:['Plein','Verre','Filaire','Étiquettes','Coupe','Éclaté','Imprimer'], es:['Sólido','Cristal','Malla','Etiquetas','Corte','Explosionado','Imprimir']
+  ar:['مصمت','شفاف','شبكي','اللافتات','مقطع','تفكيك','طباعة','كتيّب'], en:['Solid','Glass','Wire','Labels','Cutaway','Exploded','Print','Booklet'],
+  ru:['Плотный','Стекло','Сетка','Метки','Разрез','Разнос','Печать','Брошюра'], zh:['实体','透明','线框','标签','剖视','分解','打印','小册子'],
+  fr:['Plein','Verre','Filaire','Étiquettes','Coupe','Éclaté','Imprimer','Livret'], es:['Sólido','Cristal','Malla','Etiquetas','Corte','Explosionado','Imprimir','Folleto']
 };
 function buildViews(){
   const el = document.getElementById('views'); if(!el) return;
@@ -1337,6 +1358,10 @@ function buildViews(){
   pb.textContent = L[6]; pb.className = 'printbtn';
   pb.addEventListener('click', ()=>doPrint());
   el.appendChild(pb);
+  const bb = document.createElement('button');
+  bb.textContent = L[7]; bb.className = 'printbtn';
+  bb.addEventListener('click', ()=>doBooklet());
+  el.appendChild(bb);
 }
 const labelsEl = document.getElementById('labels');
 function setLabels(list){
@@ -2841,6 +2866,45 @@ function setLang(code){
   buildLangs(); buildTabs(); buildViews();
   if(SCN) SCN.controls();
   setLabels([]);
+}
+function sceneData(id){
+  return (cur.sc && cur.sc[id]) || (I18N.ar.sc && I18N.ar.sc[id]) || {};
+}
+function buildBooklet(){
+  const box = document.getElementById('booklet');
+  const site = cur.ui.title.replace(/<[^>]+>/g, '');
+  let h = '<div class="bkidx"><div style="font-size:12pt;border-bottom:1px solid #999;padding-bottom:6px;margin-bottom:12px">'
+    + site + ' · ' + cur.ui.free + ' · © جمال أيمن ٢٠٢٦</div><h2>' + (cur.ui.booklet || cur.ui.compare || '') + '</h2><ol>';
+  ORDER.forEach(function(o){ h += '<li>' + ((sceneData(o[0]).title) || cur.tab[o[0]] || o[0]) + '</li>'; });
+  h += '</ol></div>';
+  ORDER.forEach(function(o){
+    const id = o[0], d = sceneData(id);
+    h += '<div class="bksec">';
+    h += '<div style="font-size:9.5pt;color:#666;border-bottom:1px solid #ccc;padding-bottom:4px;margin-bottom:8px">' + site + ' · © جمال أيمن ٢٠٢٦</div>';
+    if(d.spec) h += '<div class="spec">' + cur.ui.spec + '</div>';
+    h += '<h2>' + (d.title || cur.tab[id] || id) + '</h2>';
+    h += '<p class="lead">' + (d.idea || '') + '</p>';
+    const ds = [1,2,3].map(function(i){ return d['d'+i]; }).filter(Boolean);
+    if(ds.length){ h += '<h3>' + cur.ui.details + '</h3><ul>' + ds.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
+    const qa = [1,2].map(function(i){ return d['q'+i] ? '<div class="qa"><b>' + d['q'+i] + '</b><p>' + d['a'+i] + '</p></div>' : ''; }).filter(Boolean);
+    if(qa.length){ h += '<h3>' + cur.ui.faq + '</h3>' + qa.join(''); }
+    const sr = SRC[id];
+    if(sr && sr.length){ h += '<h3>' + cur.ui.sources + '</h3><ul class="src">' + sr.map(function(x){ return '<li><a href="' + x[1] + '">' + x[0] + '</a></li>'; }).join('') + '</ul>'; }
+    h += '</div>';
+  });
+  box.innerHTML = h;
+  return box;
+}
+function doBooklet(){
+  const box = buildBooklet();
+  const foot = document.createElement('div');
+  foot.className = 'bkfoot';
+  foot.textContent = '© جمال أيمن ٢٠٢٦';
+  box.appendChild(foot);
+  document.body.classList.add('book');
+  const done = function(){ document.body.classList.remove('book'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(function(){ window.print(); }, 80);
 }
 function doPrint(){
   const ph = document.getElementById('printHead');
