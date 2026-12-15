@@ -69,6 +69,30 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 /* أرقام القراءات: خط لاتيني + اتجاه LTR عشان الفاصلة العشرية ما تتلخبطش في RTL */
 .stats span b,.cell b,.state,.labels span,#cmp .cv,.rnglbl{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-feature-settings:"locl" 0;font-variant-numeric:lining-nums tabular-nums;unicode-bidi:isolate}
 .cell b,.state,#cmp .cv{direction:ltr;display:inline-block}
+/* ===== طباعة / PDF ===== */
+.printonly{display:none}
+@media print{
+  @page{margin:14mm}
+  html,body{background:#fff!important;color:#111!important}
+  header,.langs,.tabs,.views,.stage,.controls,#hint,.badge,.labels,.cap,.printbtn{display:none!important}
+  .card .lab{display:flex!important;flex-wrap:wrap;gap:6px}
+  .card .lab .cell{background:#fff!important;border:1px solid #bbb!important;color:#111!important;box-shadow:none!important}
+  .card .lab .cell b{color:#111!important}
+  .card .state{background:#f3f3f3!important;border:1px solid #ccc!important;color:#111!important;display:block!important;margin:4px 0}
+  .printonly{display:block!important;font-size:12pt;font-weight:700;color:#111;border-bottom:1px solid #999;padding-bottom:6px;margin-bottom:10px}
+  .card{background:#fff!important;border:0!important;box-shadow:none!important;color:#111!important;padding:0!important;margin:0!important}
+  .card h2{color:#111!important;font-size:16pt;margin:0 0 6px}
+  .card h2 .dot{display:none}
+  .card .lead{color:#111!important;font-size:11.5pt;line-height:1.75}
+  .card details{display:block!important;margin:10px 0}
+  .card details>summary{color:#333!important;font-weight:700;margin-bottom:4px}
+  .card li,.card .qa b,.card .qa p{color:#111!important;font-size:10.5pt;line-height:1.7}
+  .card .spec{border:1px solid #a00!important;color:#900!important;background:#fff!important}
+  .card .note{color:#444!important;font-size:9.5pt}
+  .card a{color:#0645ad!important;text-decoration:underline}
+  footer{display:block!important;color:#333!important;border-top:1px solid #999;margin-top:14px;padding-top:6px;font-size:9.5pt}
+  footer span{display:inline!important;color:#333!important;opacity:1!important;border:0!important;margin:0!important;padding:0!important}
+}
 #cmp{position:absolute;inset:8px;padding:40px 12px 12px;background:rgba(7,11,19,.985);border:1px solid rgba(120,160,220,.28);border-radius:14px;font-size:11.5px;overflow:auto;display:none;z-index:3;box-shadow:0 18px 40px -18px #000}
 #cmp .cmpclose{position:absolute;top:8px;inset-inline-end:9px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.10);border:1px solid rgba(160,190,230,.30);color:#dff3ff;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5}
 #cmp .cmpttl{position:absolute;top:12px;inset-inline-start:14px;font-size:11.5px;opacity:.72}
@@ -206,6 +230,7 @@ details.src a{color:#8fd8ff;text-decoration:none;border-bottom:1px dotted rgba(1
     <div class="stats" id="stats"></div>
   </header>
 
+  <div id="printHead" class="printonly"></div>
   <div class="langs" id="langs"></div>
   <nav class="tabs" id="tabs"></nav>
   <div class="langs views" id="views"></div>
@@ -1282,9 +1307,9 @@ function xf(m, p){
 const VIEW = {mode:0, labels:true, cut:false, explode:1};
 let EXPL = 1, EYEDIST = 6;
 const VIEW_I18N = {
-  ar:['مصمت','شفاف','شبكي','اللافتات','مقطع','تفكيك'], en:['Solid','Glass','Wire','Labels','Cutaway','Exploded'],
-  ru:['Плотный','Стекло','Сетка','Метки','Разрез','Разнос'], zh:['实体','透明','线框','标签','剖视','分解'],
-  fr:['Plein','Verre','Filaire','Étiquettes','Coupe','Éclaté'], es:['Sólido','Cristal','Malla','Etiquetas','Corte','Explosionado']
+  ar:['مصمت','شفاف','شبكي','اللافتات','مقطع','تفكيك','طباعة'], en:['Solid','Glass','Wire','Labels','Cutaway','Exploded','Print'],
+  ru:['Плотный','Стекло','Сетка','Метки','Разрез','Разнос','Печать'], zh:['实体','透明','线框','标签','剖视','分解','打印'],
+  fr:['Plein','Verre','Filaire','Étiquettes','Coupe','Éclaté','Imprimer'], es:['Sólido','Cristal','Malla','Etiquetas','Corte','Explosionado','Imprimir']
 };
 function buildViews(){
   const el = document.getElementById('views'); if(!el) return;
@@ -1308,6 +1333,10 @@ function buildViews(){
   eb.textContent = L[5]; if(VIEW.explode > 1.001) eb.className = 'on';
   eb.addEventListener('click', ()=>{ VIEW.explode = VIEW.explode > 1.001 ? 1 : 1.85; buildViews(); });
   el.appendChild(eb);
+  const pb = document.createElement('button');
+  pb.textContent = L[6]; pb.className = 'printbtn';
+  pb.addEventListener('click', ()=>doPrint());
+  el.appendChild(pb);
 }
 const labelsEl = document.getElementById('labels');
 function setLabels(list){
@@ -2813,6 +2842,17 @@ function setLang(code){
   if(SCN) SCN.controls();
   setLabels([]);
 }
+function doPrint(){
+  const ph = document.getElementById('printHead');
+  const h = document.querySelector('#card h2');
+  if(ph) ph.textContent = cur.ui.title.replace(/<[^>]+>/g, '') + ' · ' + (h ? h.textContent : '') + ' · © جمال أيمن ٢٠٢٦';
+  const ds = [...document.querySelectorAll('#card details')];
+  const was = ds.map(d=>d.open);
+  ds.forEach(d=>d.open = true);
+  const restore = ()=>{ ds.forEach((d,i)=>{ d.open = was[i]; }); window.removeEventListener('afterprint', restore); };
+  window.addEventListener('afterprint', restore);
+  setTimeout(()=>{ window.print(); }, 60);
+}
 function setScene(name){
   if(!SCENES[name]) return;
   const stEl = document.getElementById('stage'), cdEl = document.getElementById('card');
@@ -2827,6 +2867,7 @@ function setScene(name){
   buildTabs();
   if(SCN.init) SCN.init();
   SCN.controls();
+  try{ if(location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name); }catch(e){}
   const capEl = document.getElementById('cap');
   if(capEl){ const h = document.querySelector('#card h2'); capEl.textContent = h ? h.textContent : ''; }
 }
@@ -3617,11 +3658,13 @@ try{
   buildLangs();
   setLang(LANG);
   buildViews();
-  setScene('atom');
+  const fromHash = (location.hash || '').slice(1);
+  setScene(SCENES[fromHash] ? fromHash : 'atom');
+  window.addEventListener('hashchange', ()=>{ const n = (location.hash||'').slice(1); if(SCENES[n] && n !== curName) setScene(n); });
   requestAnimationFrame(loop);
 }catch(err){
   stage.innerHTML = '<div class="nogl">حصل خطأ في تشغيل المجسم: ' + (err && err.message ? err.message : '') + '</div>';
 }
 </script>
 </body>
-  </html>
+</html>
